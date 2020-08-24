@@ -1,0 +1,252 @@
+let stage, canvas, sphere, width, height, scene, camera, renderer, element, controls,
+    loaded = -1, images = [], arrows = [],　fixedposi = [], cur;
+
+//二点間の線記入
+const connect = [
+    //光庭二階
+    [0,1],
+    [1,2],
+    [2,3],
+    [3,4],
+    [4,5],
+    [5,6],
+    [6,7],
+    [7,8],
+    [8,9],
+    [9,10],
+    [10,11],
+    [11,12],
+    [12,13],
+    [13,0],
+    //光庭　階段
+    [4,14],
+    [14,15]
+];
+
+//座標
+const posi = [
+    //光庭二階
+    [57.6,21.5], //0
+    [61.8,21.5],
+    [67.4,21.5],
+    [72.8,21.5],
+    [77.2,21.5],
+    [77.2,25],  //5
+    [77.2,28.9],
+    [77.2,31.7],
+    [72.8,31.7],
+    [66.7,31.7],
+    [61.7,31.7], //10
+    [57.4,31.7],
+    [57.4,28.7],
+    [57.4,24.6],
+    //光庭　階段
+    [88.8,21.5], //踊り場
+    [78.2,21.3] //15
+];
+
+//踊り場
+const stairs = [14];
+
+const num = posi.length;
+
+//頂点ごとに整理
+let map = new Array(num);
+for (let i = 0; i < num; ++i) map[i] = new Array();
+connect.forEach((val) => {
+    map[val[0]].push(val[1]);
+    map[val[1]].push(val[0]);
+});
+
+
+function show(src) {
+    if (loaded == 1) return;
+    loaded *= -1;
+
+    //画像読み込み
+    //let cnt = 0;
+    function load(url){ 
+        return Promise.resolve(new THREE.TextureLoader().load(url));
+    }
+
+    if(images.length != num+1){
+      (async () => {
+        let provec = [];
+        for(let i = 0; i < num; ++i) provec.push(load("images/image"+String(i)+".JPG"));
+        provec.push(load("images/arrow.png"));
+        images = await Promise.all(provec);
+        init();
+      })();
+    } else init();
+
+    function init() {
+        document.body.insertAdjacentHTML("afterbegin","<div id='stage'></div>");
+        document.body.insertAdjacentHTML("afterbegin","<input type='button' id='delb' value='X' onclick='del()'/>");
+        //document.body.insertAdjacentHTML("<canvas></canvas>");
+
+
+        stage = document.getElementById("stage");
+        width = stage.clientWidth;
+        height = stage.clientHeight;
+        scene = new THREE.Scene();
+
+        // カメラの作成(視野角,アスペクト比,区間の開始距離,区間の終了距離)
+        camera = new THREE.PerspectiveCamera(75, width / height, 1, 1000);
+        camera.position.set(0.1, 0, 0);
+        scene.add(camera);
+
+
+        //球の作成
+        const geometry = new THREE.SphereGeometry(8, 32, 32);
+        geometry.scale(-1, 1, 1);
+        const material = new THREE.MeshBasicMaterial({map: images[src]});
+
+        sphere = new THREE.Mesh(geometry, material);
+        sphere.name = undefined;
+        scene.add(sphere);
+        cur = src
+
+        //矢印の作成
+        generateArrows(src);
+
+        // レンダラーの作成
+        renderer = new THREE.WebGLRenderer();
+        renderer.setSize(width, height);
+        renderer.setClearColor({ color: 0x000000 });
+        element = renderer.domElement;
+
+        let check = false;
+        element.addEventListener("touchend", (e) => {
+            check = true;
+            const x = e.changedTouches[0].pageX - stage.offsetLeft;
+            const y = e.changedTouches[0].pageY - stage.offsetTop;
+            move(x,y);
+        }, false);
+
+        element.addEventListener("click", (e) => {
+            if (!check){
+              const x = e.clientX - stage.offsetLeft;
+              const y = e.clientY - stage.offsetTop;
+              move(x,y);
+            }
+            else check = false;
+        }, false);
+
+        window.addEventListener("resize", handleResize, false);
+        setOrbitControls();
+        stage.appendChild(element);
+        render();
+    }
+}
+
+//クリック
+function move(x,y) {
+    const mouse = new THREE.Vector2();
+    mouse.x = (x / width) * 2 - 1;
+    mouse.y = -(y / height) * 2 + 1;
+
+    const ray = new THREE.Raycaster;
+    ray.setFromCamera(mouse, camera);
+    const bump = ray.intersectObjects(scene.children);
+    if (bump.length > 0) {
+        if (bump[0].object.name != undefined) {
+            let objname = bump[0].object.name;
+
+            if(stairs.includes(Number(objname))){
+                if(map[objname][0] != cur) objname = `${map[objname][0]}`;
+                else objname = `${map[objname][1]}`;
+
+                const theta = bump[0].object.rotation.y / Math.PI;
+                if((0.25 <= theta && theta <= 0.75)||(1.25 <= theta && theta <= 1.75)) camera.position.x *= -1;
+                else camera.position.z *= -1;
+            }  
+            sphere.material.map = images[objname];
+            sphere.material.needsUpdate = true;
+            cur = objname;
+
+            arrows.forEach((val) => {scene.remove(val);});
+            generateArrows(Number(objname));
+        }
+    }
+}
+
+function generateArrows(src) {
+    const geo = new THREE.BoxGeometry(0.5, 0, 0.5);
+    const mate = new THREE.MeshBasicMaterial({ map: images[num], transparent: true });
+
+    arrows = []; fixedposi = [];
+    for (let i = 0; i < map[src].length; ++i) {
+        let arrow = new THREE.Mesh(geo, mate);
+
+        arrow.name = `${map[src][i]}`;
+        arrows.push(arrow);
+
+        let xmove = posi[map[src][i]][0] - posi[src][0],
+            zmove = posi[map[src][i]][1] - posi[src][1];
+        //半径0.6の円周上に固定
+        fixedposi.push([xmove * Math.sqrt(0.36 / (xmove * xmove + zmove * zmove)), zmove * Math.sqrt(0.36 / (xmove * xmove + zmove * zmove))]);
+
+        //回転
+        let rotate;
+        xmove *= -1;
+        zmove *= -1;
+        if (zmove == 0) {
+            if (xmove > 0) rotate = Math.PI / 2;
+            else rotate = Math.PI * 3 / 2;
+        } else {
+            rotate = Math.atan(xmove / zmove);
+            if (rotate * xmove < 0 || (rotate == 0 && zmove < 0)) rotate += Math.PI;
+        }
+        arrow.rotation.y = rotate;
+
+        scene.add(arrow);
+    }
+}
+
+// サイズ調整
+function handleResize() {
+    width = stage.clientWidth;
+    height = stage.clientHeight;
+    //レンダラーサイズ変更
+    renderer.setSize(width, height);
+    //カメラアスペクト比変更
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+}
+
+// マウスの視点操作
+function setOrbitControls() {
+    controls = new THREE.OrbitControls(camera, element);
+    controls.target.set(0, 0, 0);
+    //各種設定
+    controls.enableDamping = true;
+    controls.enableZoom = false;
+    controls.enablePan = true;
+    //ダンピング係数
+    controls.dampingFactor = 0.15;
+    // 視点の速さ
+    controls.rotateSpeed = -0.06;
+}
+
+//描画
+function render() {
+    const req = requestAnimationFrame(render);
+    if(loaded == -1) cancelAnimationFrame(req)
+    renderer.render(scene, camera);
+    controls.update();
+    let x = camera.position.x, z = camera.position.z;
+    x *= -1; z *= -1;
+    //矢印の移動
+    for (let i = 0; i < arrows.length; ++i) arrows[i].position.set(15*x+fixedposi[i][0], -1, 15*z+fixedposi[i][1]);
+}
+
+//削除
+function del() {
+    if (loaded == -1) return;
+    else {
+        arrows = [];
+        stage.remove();
+        document.getElementById("delb").remove();
+        loaded *= -1;
+    }
+}
