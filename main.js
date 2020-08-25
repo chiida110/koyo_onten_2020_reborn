@@ -1,5 +1,5 @@
 let stage, canvas, context, sphere, width, height, scene, camera, renderer, element, controls,
-    loaded = -1, images = [], arrows = [],　fixedposi = [], cur, mwidth, mheight;
+    loaded = -1, images = [], arrows = [],　fixedposi = [], cur, mwidth, mheight, floor;
 
 //二点間の線記入
 const connect = [
@@ -59,7 +59,7 @@ connect.forEach((val) => {
 });
 
 
-function show(src) {
+function show(src, start_floor) {
     if (loaded == 1) return;
     loaded *= -1;
 
@@ -87,14 +87,6 @@ function show(src) {
         stage = document.getElementById("stage");
         width = stage.clientWidth;
         height = stage.clientHeight;
-
-
-        canvas = document.getElementById("minimap");
-        canvas.width = `${height * 0.25}`; canvas.height = `${canvas.width}`;
-        context = canvas.getContext('2d');
-        mwidth = canvas.width; mheight = canvas.height;
-        draw();
-
         scene = new THREE.Scene();
 
         // カメラの作成(視野角,アスペクト比,区間の開始距離,区間の終了距離)
@@ -111,7 +103,7 @@ function show(src) {
         sphere = new THREE.Mesh(geometry, material);
         sphere.name = undefined;
         scene.add(sphere);
-        cur = src
+        cur = src; floor = start_floor;
 
         //矢印の作成
         generateArrows(src);
@@ -121,6 +113,13 @@ function show(src) {
         renderer.setSize(width, height);
         renderer.setClearColor({ color: 0x000000 });
         element = renderer.domElement;
+
+        //minimap
+        canvas = document.getElementById("minimap");
+        canvas.width = `${height * 0.25}`; canvas.height = `${canvas.width}`;
+        context = canvas.getContext('2d');
+        mwidth = canvas.width; mheight = canvas.height;
+        draw();
 
         let check = false;
         element.addEventListener("touchend", (e) => {
@@ -147,7 +146,21 @@ function show(src) {
 }
 
 function draw(){
-    context.fillRect(0,0,mwidth,mheight);
+    let ratex = posi[cur][1]*0.01, ratey = posi[cur][0]*0.01;
+    const img = new Image();
+    if(ratex <= 1){
+        if(floor == -1) img.src = "images/school0.png";
+        else img.src = "images/school1.png";
+    } else {
+        img.src = "images/school2.png";
+    }
+    img.onload = () => {
+        if(ratex <= 1) ratex = 1-ratex;
+        else ratex = 2-ratex;
+        context.drawImage(img,1500*ratex-300,1000*ratey-300,600,600,0,0,mwidth,mheight);
+        context.fillStyle = "red";
+        context.fillRect(mwidth*0.5-5,mheight*0.5-5,10,10);
+    }
 }
 
 //クリック
@@ -164,6 +177,7 @@ function move(x,y) {
             let objname = bump[0].object.name;
 
             if(stairs.includes(Number(objname))){
+                floor *= -1;
                 if(map[objname][0] != cur) objname = `${map[objname][0]}`;
                 else objname = `${map[objname][1]}`;
 
@@ -177,6 +191,7 @@ function move(x,y) {
 
             arrows.forEach((val) => {scene.remove(val);});
             generateArrows(Number(objname));
+            draw();
         }
     }
 }
@@ -260,7 +275,7 @@ function del() {
     if (loaded == -1) return;
     else {
         arrows = [];
-        stage.remove();
+        stage.remove(); canvas.remove();
         document.getElementById("delb").remove();
         loaded *= -1;
     }
