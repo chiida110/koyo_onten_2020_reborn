@@ -1,5 +1,5 @@
 let stage, canvas, context, sphere, width, height, scene, camera, renderer, element, controls,
-    loaded = -1, images = [], arrows = [],　fixedposi = [], cur, mwidth, mheight, floor, hrate;
+    loaded = -1, images = [], arrows = [],　fixedposi = [], cur, mwidth, mheight, floor, hrate, maps = new Array(4);
 
 //二点間の線記入
 const connect = [
@@ -114,9 +114,26 @@ function show(src, start_floor) {
         renderer.setClearColor({ color: 0x000000 });
         element = renderer.domElement;
 
-        //minimap
+        //minimapのcanvas
         canvas = document.getElementById("minimap");
         context = canvas.getContext('2d');
+        //調整
+        if(width >= height) hrate = 0.4;
+        else hrate = 0.25;
+        canvas.width = `${height * hrate}`; canvas.height = `${canvas.width}`;
+        mwidth = canvas.width; mheight = canvas.height;
+        //画像読み込み
+        const srcs = ["images/school0.png","images/school1.png","images/school2.png","images/arrow.png"];
+        let img_cnt = 0;
+        for (let i = 0; i < 4; i++) {
+            maps[i] = new Image();
+            maps[i].src = srcs[i];
+            maps[i].addEventListener('load', () => {
+                img_cnt++
+                if (img_cnt === 4) draw();
+            })
+        }
+
 
         let check = false;
         element.addEventListener("touchend", (e) => {
@@ -135,7 +152,6 @@ function show(src, start_floor) {
             else check = false;
         }, false);
 
-        handleResize();
         window.addEventListener("resize", handleResize, false);
         setOrbitControls();
         stage.appendChild(element);
@@ -143,33 +159,26 @@ function show(src, start_floor) {
     }
 }
 
+//minimap描画
 function draw (){
+    const req = requestAnimationFrame(draw);
+    if(loaded == -1) cancelAnimationFrame(req)
+
     let ratex = posi[cur][1]*0.01, ratey = posi[cur][0]*0.01;
-    const mapimg = new Image(), arrowimg = new Image();
+    let mapimg;
     if(ratex <= 1){
-        if(floor == -1) mapimg.src = "images/school0.png";
-        else mapimg.src = "images/school1.png";
-    } else mapimg.src = "images/school2.png";
+        if(floor == -1) mapimg = maps[0];
+        else mapimg = maps[1];
+    } else mapimg = maps[2];
 
-    mapimg.onload = () => {
-        if(ratex <= 1) ratex = 1-ratex;
-        else ratex = 2-ratex;
-        context.drawImage(mapimg,1500*ratex-300,1000*ratey-300,600,600,0,0,mwidth,mheight);
-        arrowimg.src = "images/arrow.png";
-        arrowimg.onload = ()=>{
-            const theta = posi_to_theta(camera.position.z, -camera.position.x);
+    if(ratex <= 1) ratex = 1-ratex;
+    else ratex = 2-ratex;
+    context.drawImage(mapimg,1500*ratex-300,1000*ratey-300,600,600,0,0,mwidth,mheight);
+    const theta = posi_to_theta(camera.position.z, -camera.position.x);
 
-            context.rotate(-theta);
-            const orix = mwidth*0.5, oriy = mheight*0.5;
-            const fixedx = orix*Math.cos(theta)-oriy*Math.sin(theta);
-            const fixedy = oriy*Math.cos(theta)+orix*Math.sin(theta);
-
-            context.drawImage(arrowimg,0,0,128,128,fixedx-mwidth*0.03,fixedy-mheight*0.03,mwidth*0.06,mheight*0.06);
-            //context.fillStyle = "red";
-            //context.fillRect(fixedx,fixedy,2,2);
-            context.rotate(theta);
-        }
-    };
+    context.translate(mwidth*0.5,mheight*0.5); context.rotate(-theta);
+    context.drawImage(maps[3],0,0,128,128,-mwidth*0.03,-mheight*0.03,mwidth*0.06,mheight*0.06);
+    context.rotate(theta); context.translate(-mwidth*0.5,-mheight*0.5);
 }
 
 //クリック
@@ -249,7 +258,7 @@ function handleResize() {
     else hrate = 0.25;
     canvas.width = `${height * hrate}`; canvas.height = `${canvas.width}`;
     mwidth = canvas.width; mheight = canvas.height;
-    draw();
+
     //レンダラーサイズ変更
     renderer.setSize(width, height);
     //カメラアスペクト比変更
@@ -281,7 +290,7 @@ function render() {
     x *= -1; z *= -1;
     //矢印の移動
     for (let i = 0; i < arrows.length; ++i) arrows[i].position.set(15*x+fixedposi[i][0], -1, 15*z+fixedposi[i][1]);
-    draw();
+    //draw();
 }
 
 //削除
