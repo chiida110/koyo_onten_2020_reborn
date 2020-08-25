@@ -1,5 +1,5 @@
 let stage, canvas, context, sphere, width, height, scene, camera, renderer, element, controls,
-    loaded = -1, images = [], arrows = [],　fixedposi = [], cur, mwidth, mheight, floor;
+    loaded = -1, images = [], arrows = [],　fixedposi = [], cur, mwidth, mheight, floor, hrate;
 
 //二点間の線記入
 const connect = [
@@ -65,15 +65,15 @@ function show(src, start_floor) {
 
     //画像読み込み
     //let cnt = 0;
-    function load(url){ 
+    function imgload(url){ 
         return Promise.resolve(new THREE.TextureLoader().load(url));
     }
 
     if(images.length != num+1){
       (async () => {
         let provec = [];
-        for(let i = 0; i < num; ++i) provec.push(load("images/image"+String(i)+".JPG"));
-        provec.push(load("images/arrow.png"));
+        for(let i = 0; i < num; ++i) provec.push(imgload("images/image"+String(i)+".JPG"));
+        provec.push(imgload("images/arrow.png"));
         images = await Promise.all(provec);
         init();
       })();
@@ -116,10 +116,7 @@ function show(src, start_floor) {
 
         //minimap
         canvas = document.getElementById("minimap");
-        canvas.width = `${height * 0.25}`; canvas.height = `${canvas.width}`;
         context = canvas.getContext('2d');
-        mwidth = canvas.width; mheight = canvas.height;
-        draw();
 
         let check = false;
         element.addEventListener("touchend", (e) => {
@@ -138,6 +135,7 @@ function show(src, start_floor) {
             else check = false;
         }, false);
 
+        handleResize();
         window.addEventListener("resize", handleResize, false);
         setOrbitControls();
         stage.appendChild(element);
@@ -145,22 +143,22 @@ function show(src, start_floor) {
     }
 }
 
-function draw(){
+function draw (){
     let ratex = posi[cur][1]*0.01, ratey = posi[cur][0]*0.01;
-    const img = new Image();
+    const mapimg = new Image(), arrowimg = new Image();
     if(ratex <= 1){
-        if(floor == -1) img.src = "images/school0.png";
-        else img.src = "images/school1.png";
-    } else {
-        img.src = "images/school2.png";
-    }
-    img.onload = () => {
+        if(floor == -1) mapimg.src = "images/school0.png";
+        else mapimg.src = "images/school1.png";
+    } else mapimg.src = "images/school2.png";
+
+    mapimg.onload = () => {
         if(ratex <= 1) ratex = 1-ratex;
         else ratex = 2-ratex;
-        context.drawImage(img,1500*ratex-300,1000*ratey-300,600,600,0,0,mwidth,mheight);
-        context.fillStyle = "red";
-        context.fillRect(mwidth*0.5-5,mheight*0.5-5,10,10);
-    }
+        context.drawImage(mapimg,1500*ratex-300,1000*ratey-300,600,600,0,0,mwidth,mheight);
+        arrowimg.src = "images/arrow.png";
+        arrowimg.onload = ()=>{context.drawImage(arrowimg,0,0,128,128,mwidth*0.47,mheight*0.47,mwidth*0.06,mheight*0.06);}
+        
+    };
 }
 
 //クリック
@@ -234,7 +232,9 @@ function handleResize() {
     width = stage.clientWidth;
     height = stage.clientHeight;
     //canvas更新
-    canvas.width = `${height * 0.25}`; canvas.height = `${canvas.width}`;
+    if(width >= height) hrate = 0.4;
+    else hrate = 0.25;
+    canvas.width = `${height * hrate}`; canvas.height = `${canvas.width}`;
     mwidth = canvas.width; mheight = canvas.height;
     draw();
     //レンダラーサイズ変更
