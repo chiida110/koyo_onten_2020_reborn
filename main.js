@@ -1,5 +1,5 @@
-let stage, canvas, sphere, width, height, scene, camera, renderer, element, controls,
-    loaded = -1, images = [], arrows = [],　fixedposi = [], cur;
+let stage, canvas, context, sphere, width, height, scene, camera, renderer, element, controls,
+    loaded = -1, images = [], arrows = [],　fixedposi = [], cur, mwidth, mheight;
 
 //二点間の線記入
 const connect = [
@@ -82,12 +82,19 @@ function show(src) {
     function init() {
         document.body.insertAdjacentHTML("afterbegin","<div id='stage'></div>");
         document.body.insertAdjacentHTML("afterbegin","<input type='button' id='delb' value='X' onclick='del()'/>");
-        //document.body.insertAdjacentHTML("<canvas></canvas>");
-
+        document.body.insertAdjacentHTML("afterbegin","<canvas id='minimap'></canvas>");
 
         stage = document.getElementById("stage");
         width = stage.clientWidth;
         height = stage.clientHeight;
+
+
+        canvas = document.getElementById("minimap");
+        canvas.width = `${height * 0.25}`; canvas.height = `${canvas.width}`;
+        context = canvas.getContext('2d');
+        mwidth = canvas.width; mheight = canvas.height;
+        draw();
+
         scene = new THREE.Scene();
 
         // カメラの作成(視野角,アスペクト比,区間の開始距離,区間の終了距離)
@@ -137,6 +144,10 @@ function show(src) {
         stage.appendChild(element);
         render();
     }
+}
+
+function draw(){
+    context.fillRect(0,0,mwidth,mheight);
 }
 
 //クリック
@@ -207,6 +218,10 @@ function generateArrows(src) {
 function handleResize() {
     width = stage.clientWidth;
     height = stage.clientHeight;
+    //canvas更新
+    canvas.width = `${height * 0.25}`; canvas.height = `${canvas.width}`;
+    mwidth = canvas.width; mheight = canvas.height;
+    draw();
     //レンダラーサイズ変更
     renderer.setSize(width, height);
     //カメラアスペクト比変更
