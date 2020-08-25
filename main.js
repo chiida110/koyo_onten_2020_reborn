@@ -156,8 +156,19 @@ function draw (){
         else ratex = 2-ratex;
         context.drawImage(mapimg,1500*ratex-300,1000*ratey-300,600,600,0,0,mwidth,mheight);
         arrowimg.src = "images/arrow.png";
-        arrowimg.onload = ()=>{context.drawImage(arrowimg,0,0,128,128,mwidth*0.47,mheight*0.47,mwidth*0.06,mheight*0.06);}
-        
+        arrowimg.onload = ()=>{
+            const theta = posi_to_theta(camera.position.z, -camera.position.x);
+
+            context.rotate(-theta);
+            const orix = mwidth*0.5, oriy = mheight*0.5;
+            const fixedx = orix*Math.cos(theta)-oriy*Math.sin(theta);
+            const fixedy = oriy*Math.cos(theta)+orix*Math.sin(theta);
+
+            context.drawImage(arrowimg,0,0,128,128,fixedx-mwidth*0.03,fixedy-mheight*0.03,mwidth*0.06,mheight*0.06);
+            //context.fillStyle = "red";
+            //context.fillRect(fixedx,fixedy,2,2);
+            context.rotate(theta);
+        }
     };
 }
 
@@ -194,6 +205,19 @@ function move(x,y) {
     }
 }
 
+function posi_to_theta(x,z){
+    let rotate;
+    x *= -1; z *= -1;
+    if (z == 0) {
+        if (x > 0) rotate = Math.PI / 2;
+        else rotate = Math.PI * 3 / 2;
+    } else {
+        rotate = Math.atan(x/z);
+        if (rotate * x < 0 || (rotate == 0 && z < 0)) rotate += Math.PI;
+    }
+    return rotate;
+}
+
 function generateArrows(src) {
     const geo = new THREE.BoxGeometry(0.5, 0, 0.5);
     const mate = new THREE.MeshBasicMaterial({ map: images[num], transparent: true });
@@ -210,18 +234,7 @@ function generateArrows(src) {
         //半径0.6の円周上に固定
         fixedposi.push([xmove * Math.sqrt(0.36 / (xmove * xmove + zmove * zmove)), zmove * Math.sqrt(0.36 / (xmove * xmove + zmove * zmove))]);
 
-        //回転
-        let rotate;
-        xmove *= -1;
-        zmove *= -1;
-        if (zmove == 0) {
-            if (xmove > 0) rotate = Math.PI / 2;
-            else rotate = Math.PI * 3 / 2;
-        } else {
-            rotate = Math.atan(xmove / zmove);
-            if (rotate * xmove < 0 || (rotate == 0 && zmove < 0)) rotate += Math.PI;
-        }
-        arrow.rotation.y = rotate;
+        arrow.rotation.y = posi_to_theta(xmove,zmove);
 
         scene.add(arrow);
     }
@@ -268,6 +281,7 @@ function render() {
     x *= -1; z *= -1;
     //矢印の移動
     for (let i = 0; i < arrows.length; ++i) arrows[i].position.set(15*x+fixedposi[i][0], -1, 15*z+fixedposi[i][1]);
+    draw();
 }
 
 //削除
