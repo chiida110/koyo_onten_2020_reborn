@@ -46,7 +46,9 @@ const posi = [
 ];
 
 //踊り場
-const stairs = [14];
+const stairs = new Map([
+    [14,true]
+]);
 
 const num = posi.length;
 
@@ -194,7 +196,7 @@ function move(x,y) {
         if (bump[0].object.name != undefined) {
             let objname = bump[0].object.name;
 
-            if(stairs.includes(Number(objname))){
+            if(stairs.get(Number(objname))){
                 floor *= -1;
                 if(map[objname][0] != cur) objname = `${map[objname][0]}`;
                 else objname = `${map[objname][1]}`;
