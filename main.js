@@ -26,23 +26,23 @@ const connect = [
 //座標
 const posi = [
     //光庭二階
-    [57.6,21.5], //0
-    [61.8,21.5],
-    [67.4,21.5],
-    [72.8,21.5],
-    [77.2,21.5],
-    [77.2,25],  //5
-    [77.2,28.9],
-    [77.2,31.7],
-    [72.8,31.7],
-    [66.7,31.7],
-    [61.7,31.7], //10
-    [57.4,31.7],
-    [57.4,28.7],
-    [57.4,24.6],
+    [57.6,21.5,1], //0
+    [61.8,21.5,1],
+    [67.4,21.5,1],
+    [72.8,21.5,1],
+    [77.2,21.5,1],
+    [77.2,25.0,1],  //5
+    [77.2,28.9,1],
+    [77.2,31.7,1],
+    [72.8,31.7,1],
+    [66.7,31.7,1],
+    [61.7,31.7,1], //10
+    [57.4,31.7,1],
+    [57.4,28.7,1],
+    [57.4,24.6,1],
     //光庭　階段
-    [88.8,21.5], //踊り場
-    [78.2,21.3] //15
+    [88.8,21.5,1], //踊り場
+    [78.2,21.3,0] //15
 ];
 
 //踊り場
@@ -61,7 +61,7 @@ connect.forEach((val) => {
 });
 
 
-function show(src, start_floor) {
+function show(src) {
     if (loaded == 1) return;
     loaded *= -1;
 
@@ -105,7 +105,8 @@ function show(src, start_floor) {
         sphere = new THREE.Mesh(geometry, material);
         sphere.name = undefined;
         scene.add(sphere);
-        cur = src; floor = start_floor;
+        cur = src; 
+        floor = posi[cur][2];
 
         //矢印の作成
         generateArrows(src);
@@ -113,7 +114,7 @@ function show(src, start_floor) {
         // レンダラーの作成
         renderer = new THREE.WebGLRenderer();
         renderer.setSize(width, height);
-        renderer.setClearColor({ color: 0x000000 });
+        renderer.setClearColor({color: 0x000000});
         element = renderer.domElement;
 
         //minimapのcanvas
@@ -169,7 +170,7 @@ function draw (){
     let ratex = posi[cur][1]*0.01, ratey = posi[cur][0]*0.01;
     let mapimg;
     if(ratex <= 1){
-        if(floor == -1) mapimg = maps[0];
+        if(floor == 0) mapimg = maps[0];
         else mapimg = maps[1];
     } else mapimg = maps[2];
 
@@ -192,28 +193,32 @@ function move(x,y) {
     const ray = new THREE.Raycaster;
     ray.setFromCamera(mouse, camera);
     const bump = ray.intersectObjects(scene.children);
-    if (bump.length > 0) {
-        if (bump[0].object.name != undefined) {
-            let objname = bump[0].object.name;
+    //if (bump.length > 0) {
+    if (bump[0].object.name != undefined) {
+        let clickobj = bump[0].object.name;
 
-            if(stairs.get(Number(objname))){
-                floor *= -1;
-                if(map[objname][0] != cur) objname = `${map[objname][0]}`;
-                else objname = `${map[objname][1]}`;
+        //踊り場処理
+        if(stairs.get(Number(clickobj))){
+            if(map[clickobj][0] != cur) clickobj = map[clickobj][0];
+            else clickobj = map[clickobj][1];
 
-                const theta = bump[0].object.rotation.y / Math.PI;
-                if((0.25 <= theta && theta <= 0.75)||(1.25 <= theta && theta <= 1.75)) camera.position.x *= -1;
-                else camera.position.z *= -1;
-            }  
-            sphere.material.map = images[objname];
-            sphere.material.needsUpdate = true;
-            cur = objname;
-
-            arrows.forEach((val) => {scene.remove(val);});
-            generateArrows(Number(objname));
-            draw();
+            const theta = bump[0].object.rotation.y / Math.PI;
+            if((0.25 <= theta && theta <= 0.75)||(1.25 <= theta && theta <= 1.75)) camera.position.x *= -1;
+            else camera.position.z *= -1;
         }
+
+        //画面変更  
+        sphere.material.map = images[clickobj];
+        sphere.material.needsUpdate = true;
+        cur = clickobj;
+        floor = posi[cur][2];
+
+        //矢印・minimap更新
+        arrows.forEach((val) => {scene.remove(val);});
+        generateArrows(clickobj);
+        draw();
     }
+    //}
 }
 
 function posi_to_theta(x,z){
@@ -237,7 +242,7 @@ function generateArrows(src) {
     for (let i = 0; i < map[src].length; ++i) {
         let arrow = new THREE.Mesh(geo, mate);
 
-        arrow.name = `${map[src][i]}`;
+        arrow.name = map[src][i];
         arrows.push(arrow);
 
         let xmove = posi[map[src][i]][0] - posi[src][0],
