@@ -1,5 +1,6 @@
 let stage, canvas, context, sphere, width, height, scene, camera, renderer, element, controls,
-    loaded = -1, images = [], arrows = [],　fixedposi = [], cur, mwidth, mheight, floor, hrate, maps = new Array(4);
+    loaded = -1, images = [], arrows = [],　fixedposi = [], cur, mwidth, mheight, floor, hrate,
+    reqdraw, reqrender;
 
 //二点間の線記入
 const connect = [
@@ -66,31 +67,44 @@ function show(src) {
     loaded *= -1;
 
     //画像読み込み
-    //let cnt = 0;
+    let cnt = 0;
 
     if(images.length != num+1+4){ //数注意!!
       (async () => {
         let provec = [];
         const srcs = ["images/school0.png","images/school1.png","images/school2.png","images/arrow.png"];
 
-        function imgload(url){ 
-            return Promise.resolve(new THREE.TextureLoader().load(url));
+        function imgload(url,number){ 
+            return new Promise((resolve)=>{
+                const loader = new THREE.TextureLoader().load(url,(tex)=>{
+                    images[number] = tex;
+                    cnt++;
+                    console.log(cnt);
+                    resolve();
+                });
+            });
         }
 
-        for(let i = 0; i < num; ++i) provec.push(imgload("images/image"+String(i)+".JPG"));
-        provec.push(imgload("images/arrow.png"));
+        for(let i = 0; i < num; ++i) provec.push(imgload("images/image"+String(i)+".JPG",i));
+        provec.push(imgload("images/arrow.png",num));
         
         for (let i = 0; i < 4; i++) {
             provec.push(
                 new Promise((resolve)=>{
                     let img = new Image();
                     img.src = srcs[i];
-                    img.addEventListener('load', () => {resolve(img)})
+                    img.addEventListener("load", ()=>{
+                        images[num+1+i] = img;
+                        cnt++;
+                        console.log(cnt);
+                        resolve();
+                    });
                 })
             );
         }
 
-        images = await Promise.all(provec);
+        await Promise.all(provec);
+
         init();
       })();
     } else init();
@@ -109,7 +123,6 @@ function show(src) {
         camera = new THREE.PerspectiveCamera(75, width / height, 1, 1000);
         camera.position.set(0.1, 0, 0);
         scene.add(camera);
-
 
         //球の作成
         const geometry = new THREE.SphereGeometry(8, 32, 32);
@@ -130,6 +143,10 @@ function show(src) {
         renderer.setSize(width, height);
         renderer.setClearColor({color: 0x000000});
         element = renderer.domElement;
+
+        setOrbitControls();
+        stage.appendChild(element);
+        render();
 
         //minimapのcanvas
         canvas = document.getElementById("minimap");
@@ -159,16 +176,12 @@ function show(src) {
         }, false);
 
         window.addEventListener("resize", handleResize, false);
-        setOrbitControls();
-        stage.appendChild(element);
-        render();
     }
 }
 
 //minimap描画
 function draw (){
-    const req = requestAnimationFrame(draw);
-    if(loaded == -1) cancelAnimationFrame(req)
+    reqdraw = requestAnimationFrame(draw);
 
     let ratex = posi[cur][1]*0.01, ratey = posi[cur][0]*0.01;
     let mapimg = images[num+1+floor+Math.floor(ratex)*2];
@@ -288,8 +301,8 @@ function setOrbitControls() {
 
 //描画
 function render() {
-    const req = requestAnimationFrame(render);
-    if(loaded == -1) cancelAnimationFrame(req)
+    reqrender = requestAnimationFrame(render);
+
     renderer.render(scene, camera);
     controls.update();
     let x = camera.position.x, z = camera.position.z;
@@ -303,6 +316,8 @@ function render() {
 function del() {
     if (loaded == -1) return;
     else {
+        cancelAnimationFrame(reqdraw);
+        cancelAnimationFrame(reqrender);
         arrows = [];
         stage.remove(); canvas.remove();
         document.getElementById("delb").remove();
