@@ -67,15 +67,29 @@ function show(src) {
 
     //画像読み込み
     //let cnt = 0;
-    function imgload(url){ 
-        return Promise.resolve(new THREE.TextureLoader().load(url));
-    }
 
-    if(images.length != num+1){
+    if(images.length != num+1+4){ //数注意!!
       (async () => {
         let provec = [];
+        const srcs = ["images/school0.png","images/school1.png","images/school2.png","images/arrow.png"];
+
+        function imgload(url){ 
+            return Promise.resolve(new THREE.TextureLoader().load(url));
+        }
+
         for(let i = 0; i < num; ++i) provec.push(imgload("images/image"+String(i)+".JPG"));
         provec.push(imgload("images/arrow.png"));
+        
+        for (let i = 0; i < 4; i++) {
+            provec.push(
+                new Promise((resolve)=>{
+                    let img = new Image();
+                    img.src = srcs[i];
+                    img.addEventListener('load', () => {resolve(img)})
+                })
+            );
+        }
+
         images = await Promise.all(provec);
         init();
       })();
@@ -125,18 +139,7 @@ function show(src) {
         else hrate = 0.25;
         canvas.width = `${height * hrate}`; canvas.height = `${canvas.width}`;
         mwidth = canvas.width; mheight = canvas.height;
-        //画像読み込み
-        const srcs = ["images/school0.png","images/school1.png","images/school2.png","images/arrow.png"];
-        let img_cnt = 0;
-        for (let i = 0; i < 4; i++) {
-            maps[i] = new Image();
-            maps[i].src = srcs[i];
-            maps[i].addEventListener('load', () => {
-                img_cnt++
-                if (img_cnt === 4) draw();
-            })
-        }
-
+        draw();
 
         let check = false;
         element.addEventListener("touchend", (e) => {
@@ -170,17 +173,18 @@ function draw (){
     let ratex = posi[cur][1]*0.01, ratey = posi[cur][0]*0.01;
     let mapimg;
     if(ratex <= 1){
-        if(floor == 0) mapimg = maps[0];
-        else mapimg = maps[1];
-    } else mapimg = maps[2];
+        if(floor == 0)  mapimg = images[num+1];
+        else mapimg = images[num+2];
+    } else mapimg = images[num+3];
 
     if(ratex <= 1) ratex = 1-ratex;
     else ratex = 2-ratex;
+
     context.drawImage(mapimg,1500*ratex-300,1000*ratey-300,600,600,0,0,mwidth,mheight);
     const theta = posi_to_theta(camera.position.z, -camera.position.x);
 
     context.translate(mwidth*0.5,mheight*0.5); context.rotate(-theta);
-    context.drawImage(maps[3],0,0,128,128,-mwidth*0.03,-mheight*0.03,mwidth*0.06,mheight*0.06);
+    context.drawImage(images[num+4],0,0,128,128,-mwidth*0.03,-mheight*0.03,mwidth*0.06,mheight*0.06);
     context.rotate(theta); context.translate(-mwidth*0.5,-mheight*0.5);
 }
 
