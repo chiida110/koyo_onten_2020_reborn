@@ -171,14 +171,9 @@ function draw (){
     if(loaded == -1) cancelAnimationFrame(req)
 
     let ratex = posi[cur][1]*0.01, ratey = posi[cur][0]*0.01;
-    let mapimg;
-    if(ratex <= 1){
-        if(floor == 0)  mapimg = images[num+1];
-        else mapimg = images[num+2];
-    } else mapimg = images[num+3];
+    let mapimg = images[num+1+floor+Math.floor(ratex)*2];
 
-    if(ratex <= 1) ratex = 1-ratex;
-    else ratex = 2-ratex;
+    ratex = Math.floor(ratex)+1 - ratex;
 
     context.drawImage(mapimg,1500*ratex-300,1000*ratey-300,600,600,0,0,mwidth,mheight);
     const theta = posi_to_theta(camera.position.z, -camera.position.x);
