@@ -1,6 +1,6 @@
 let stage, canvas, context, sphere, width, height, scene, camera, renderer, element, controls,
     loaded = -1, images = [], arrows = [],　fixedposi = [], cur, mwidth, mheight, floor, hrate,
-    reqdraw, reqrender;
+    reqdraw, reqrender, mypro, proa;
 
 //二点間の線記入
 const connect = [
@@ -66,9 +66,16 @@ function show(src) {
     if (loaded == 1) return;
     loaded *= -1;
 
+    document.body.insertAdjacentHTML("afterbegin","<div id='stage'></div>");
+    stage = document.getElementById("stage");
+
+    stage.insertAdjacentHTML("afterbegin", "<progress id='mypro' value='0' max='100'>0%</progress>");
+    stage.insertAdjacentHTML("afterbegin", "<a id='proa'>0%</a>");
+    mypro = document.getElementById("mypro"); proa = document.getElementById("proa");
+
+
     //画像読み込み
     let cnt = 0;
-
     if(images.length != num+1+4){ //数注意!!
       (async () => {
         let provec = [];
@@ -79,7 +86,8 @@ function show(src) {
                 const loader = new THREE.TextureLoader().load(url,(tex)=>{
                     images[number] = tex;
                     cnt++;
-                    console.log(cnt);
+                    mypro.value = Math.floor(cnt/(num+1+4)*100);
+                    proa.innerText = Math.floor(cnt/(num+1+4)*100) + "%";
                     resolve();
                 });
             });
@@ -96,7 +104,8 @@ function show(src) {
                     img.addEventListener("load", ()=>{
                         images[num+1+i] = img;
                         cnt++;
-                        console.log(cnt);
+                        mypro.value = Math.floor(cnt/(num+1+4)*100);
+                        proa.innerText = Math.floor(cnt/(num+1+4)*100) + "%";
                         resolve();
                     });
                 })
@@ -110,11 +119,10 @@ function show(src) {
     } else init();
 
     function init() {
-        document.body.insertAdjacentHTML("afterbegin","<div id='stage'></div>");
+        mypro.remove(); proa.remove();
         document.body.insertAdjacentHTML("afterbegin","<input type='button' id='delb' value='X' onclick='del()'/>");
         document.body.insertAdjacentHTML("afterbegin","<canvas id='minimap'></canvas>");
 
-        stage = document.getElementById("stage");
         width = stage.clientWidth;
         height = stage.clientHeight;
         scene = new THREE.Scene();
