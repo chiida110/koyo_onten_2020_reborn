@@ -69,14 +69,13 @@ function show(src) {
     document.body.insertAdjacentHTML("afterbegin","<div id='stage'></div>");
     stage = document.getElementById("stage");
 
-    stage.insertAdjacentHTML("afterbegin", "<progress id='mypro' value='0' max='100'>0%</progress>");
-    stage.insertAdjacentHTML("afterbegin", "<a id='proa'>0%</a>");
-    mypro = document.getElementById("mypro"); proa = document.getElementById("proa");
-
-
     //画像読み込み
     let cnt = 0;
     if(images.length != num+1+4){ //数注意!!
+        stage.insertAdjacentHTML("afterbegin", "<progress id='mypro' value='0' max='100'>0%</progress>");
+        stage.insertAdjacentHTML("afterbegin", "<a id='proa'>0%</a>");
+        mypro = document.getElementById("mypro"); proa = document.getElementById("proa");
+        
       (async () => {
         let provec = [];
         const srcs = ["images/school0.png","images/school1.png","images/school2.png","images/arrow.png"];
@@ -114,12 +113,12 @@ function show(src) {
 
         await Promise.all(provec);
 
+        mypro.remove(); proa.remove();
         init();
       })();
     } else init();
 
     function init() {
-        mypro.remove(); proa.remove();
         document.body.insertAdjacentHTML("afterbegin","<input type='button' id='delb' value='X' onclick='del()'/>");
         document.body.insertAdjacentHTML("afterbegin","<canvas id='minimap'></canvas>");
 
