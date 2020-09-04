@@ -1,6 +1,6 @@
 let stage, canvas, context, sphere, width, height, scene, camera, renderer, element, controls,
     loaded = -1, images = [], arrows = [],　fixedposi = [], cur, mwidth, mheight, floor, hrate,
-    reqdraw, reqrender, mypro, proa;
+    reqdraw, reqrender, mypro, proa, stdiv, stsvg;
 
 //二点間の線記入
 const connect = [
@@ -42,14 +42,9 @@ const posi = [
     [57.4,28.7,1],
     [57.4,24.6,1],
     //光庭　階段
-    [88.8,21.5,1], //踊り場
+    [88.8,21.5,-1], //踊り場
     [78.2,21.3,0] //15
 ];
-
-//踊り場
-const stairs = new Map([
-    [14,true]
-]);
 
 const num = posi.length;
 
@@ -61,6 +56,30 @@ connect.forEach((val) => {
     map[val[1]].push(val[0]);
 });
 
+//階で整理
+let layer = [ 
+    [ [],[]    ],
+    [ [],[],[] ]
+];
+
+for(let i=0; i<posi.length; ++i){
+    let j = 0;
+    if(posi[i][2] == -1) continue;
+    if(posi[i][1] > 100) j++;
+    layer[j][posi[i][2]].push([ posi[i][0],posi[i][1],i ]);
+}
+
+//直せ
+this.addEventListener("load", ()=>{
+    for(let i=0; i<3; ++i){
+        stdiv = document.getElementById(`div${i}`);
+        stsvg = document.getElementById(`svg${i}`);
+        
+        layer[Math.round(0.4*i)][i%2].forEach((val) => {
+             stsvg.insertAdjacentHTML("beforeend",`<circle cx="${150-1.5*val[1]}" cy="${val[0]}" r="1.7" fill="red" onclick="show(${val[2]});"/>`);
+        });
+    }
+});
 
 function show(src) {
     if (loaded == 1) return;
@@ -75,7 +94,7 @@ function show(src) {
         stage.insertAdjacentHTML("afterbegin", "<progress id='mypro' value='0' max='100'>0%</progress>");
         stage.insertAdjacentHTML("afterbegin", "<a id='proa'>0%</a>");
         mypro = document.getElementById("mypro"); proa = document.getElementById("proa");
-        
+
       (async () => {
         let provec = [];
         const srcs = ["images/school0.png","images/school1.png","images/school2.png","images/arrow.png"];
@@ -127,7 +146,7 @@ function show(src) {
         scene = new THREE.Scene();
 
         // カメラの作成(視野角,アスペクト比,区間の開始距離,区間の終了距離)
-        camera = new THREE.PerspectiveCamera(75, width / height, 1, 1000);
+        camera = new THREE.PerspectiveCamera(75, width / height, 0.5,9);
         camera.position.set(0.1, 0, 0);
         scene.add(camera);
 
@@ -212,12 +231,11 @@ function move(x,y) {
     const ray = new THREE.Raycaster;
     ray.setFromCamera(mouse, camera);
     const bump = ray.intersectObjects(scene.children);
-    //if (bump.length > 0) {
     if (bump[0].object.name != undefined) {
         let clickobj = bump[0].object.name;
 
         //踊り場処理
-        if(stairs.get(Number(clickobj))){
+        if(posi[Number(clickobj)][2] == -1){
             if(map[clickobj][0] != cur) clickobj = map[clickobj][0];
             else clickobj = map[clickobj][1];
 
@@ -237,7 +255,6 @@ function move(x,y) {
         generateArrows(clickobj);
         draw();
     }
-    //}
 }
 
 function posi_to_theta(x,z){
