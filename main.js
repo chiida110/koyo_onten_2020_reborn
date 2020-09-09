@@ -210,7 +210,7 @@ this.addEventListener("load", ()=>{
         let minus = 0;
         if(i == 2) minus += 100;
         layer[Math.round(0.4*i)][i%2].forEach((val) => {
-             stsvg.insertAdjacentHTML("beforeend",`<circle cx="${150-1.5*(val[1]-minus)}" cy="${val[0]}" r="1.7" fill="red" onclick="show(${val[2]});"/>`);
+             stsvg.insertAdjacentHTML("beforeend",`<circle cx="${150-1.5*(val[1]-minus)}" cy="${val[0]}" r="1.7" fill="red" onclick="show(${val[2]})"/>`);
         });
     }
 });
@@ -303,6 +303,8 @@ function show(src) {
         renderer.setSize(width, height);
         renderer.setClearColor({color: 0x000000});
         element = renderer.domElement;
+        element.style.width = "100%";
+        element.style.height = "100%";
 
         setOrbitControls();
         stage.appendChild(element);
@@ -341,6 +343,8 @@ function show(src) {
 }
 
 //minimap描画
+//地図は1500*1000
+
 function draw (){
     reqdraw = requestAnimationFrame(draw);
 

@@ -23,9 +23,10 @@ body, html {
 }
 
 .start_div{
-    width: 100%;
+    width: 90%;
     position: relative;
     z-index: 1;
+    margin: 5% auto 5% auto;
 }
 
 .start_svg {
