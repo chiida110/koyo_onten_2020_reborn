@@ -201,7 +201,6 @@ for(let i=0; i<posi.length; ++i){
     layer[j][posi[i][2]].push([ posi[i][0],posi[i][1],i ]);
 }
 
-//直せ
 this.addEventListener("load", ()=>{
     for(let i=0; i<3; ++i){
         stdiv = document.getElementById(`div${i}`);
@@ -249,19 +248,17 @@ function show(src) {
         provec.push(imgload("images/arrow.png",num));
 
         for (let i = 0; i < 4; i++) {
-            provec.push(
-                new Promise((resolve)=>{
-                    let img = new Image();
-                    img.src = srcs[i];
-                    img.addEventListener("load", ()=>{
-                        images[num+1+i] = img;
-                        cnt++;
-                        mypro.value = Math.floor(cnt/(num+1+4)*100);
-                        proa.innerText = Math.floor(cnt/(num+1+4)*100) + "%";
-                        resolve();
-                    });
-                })
-            );
+            provec.push( new Promise((resolve)=>{
+                let img = new Image();
+                img.src = srcs[i];
+                img.addEventListener("load", ()=>{
+                    images[num+1+i] = img;
+                    cnt++;
+                    mypro.value = Math.floor(cnt/(num+1+4)*100);
+                    proa.innerText = Math.floor(cnt/(num+1+4)*100) + "%";
+                    resolve();
+                });
+            }));
         }
 
         await Promise.all(provec);
@@ -320,6 +317,8 @@ function show(src) {
         canvas.width = `${height * hrate}`; canvas.height = `${canvas.width}`;
         mwidth = canvas.width; mheight = canvas.height;
         draw();
+
+        handleResize();
 
         let check = false;
         element.addEventListener("touchend", (e) => {
@@ -439,7 +438,7 @@ function handleResize() {
     height = stage.clientHeight;
     //canvas更新
     if(width >= height) hrate = 0.4;
-    else hrate = 0.25;
+    else hrate = 0.3;
     canvas.width = `${height * hrate}`; canvas.height = `${canvas.width}`;
     mwidth = canvas.width; mheight = canvas.height;
 
