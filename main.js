@@ -1,6 +1,6 @@
 let stage, canvas, context, sphere, width, height, scene, camera, renderer, element, controls,
     loaded = -1, images = [], arrows = [],　fixedposi = [], cur, mwidth, mheight, floor, hrate,
-    reqdraw, reqrender, mypro, proa, stdiv, stsvg;
+    reqdraw, reqrender, mypro, proa, stdiv, stsvg, minibutton;
 
 //座標
 const posi = [
@@ -311,28 +311,23 @@ function show(src) {
         canvas = document.getElementById("minimap");
         context = canvas.getContext('2d');
 
-        //調整
-        if(width >= height) hrate = 0.4;
-        else hrate = 0.25;
-        canvas.width = `${height * hrate}`; canvas.height = `${canvas.width}`;
-        mwidth = canvas.width; mheight = canvas.height;
-        draw();
-
+        mini_button(src);
         handleResize();
+        draw();
 
         let check = false;
         element.addEventListener("touchend", (e) => {
             check = true;
             const x = e.changedTouches[0].pageX - stage.offsetLeft;
             const y = e.changedTouches[0].pageY - stage.offsetTop;
-            move(x,y);
+            click(x,y);
         }, false);
 
         element.addEventListener("click", (e) => {
             if (!check){
               const x = e.clientX - stage.offsetLeft;
               const y = e.clientY - stage.offsetTop;
-              move(x,y);
+              click(x,y);
             }
             else check = false;
         }, false);
@@ -354,6 +349,7 @@ function draw (){
 
     context.fillStyle = "white";
     context.fillRect(0,0,canvas.width,canvas.height);
+    //1500*1000のうち600*600の描画
     context.drawImage(mapimg,1500*ratex-300,1000*ratey-300,600,600,0,0,mwidth,mheight);
     const theta = posi_to_theta(camera.position.z, -camera.position.x);
 
@@ -363,7 +359,7 @@ function draw (){
 }
 
 //クリック
-function move(x,y) {
+function click(x,y) {
     const mouse = new THREE.Vector2();
     mouse.x = (x / width) * 2 - 1;
     mouse.y = -(y / height) * 2 + 1;
@@ -384,18 +380,39 @@ function move(x,y) {
             else camera.position.z *= -1;
         }
 
-        //画面変更  
-        sphere.material.map = images[clickobj];
-        sphere.material.needsUpdate = true;
-        cur = clickobj;
-        floor = posi[cur][2];
-
-        //矢印・minimap更新
-        arrows.forEach((val) => {scene.remove(val);});
-        generateArrows(clickobj);
-        draw();
+        move(clickobj);
     }
 }
+
+function move(to){
+    //画面変更・位置更新
+    sphere.material.map = images[to];
+    sphere.material.needsUpdate = true;
+    cur = to;
+    floor = posi[to][2];
+
+    //矢印・minimap更新
+    arrows.forEach((val) => {scene.remove(val);});
+    generateArrows(to);
+    draw();
+    mini_button(to);
+}
+
+function mini_button(at){
+    if(minibutton != undefined) minibutton.remove();
+    let w_e = Math.floor(posi[cur][1]/100);
+    let x = 150-1.5*(posi[cur][1]-w_e*100), y = posi[cur][0];
+
+    document.body.insertAdjacentHTML("afterbegin",`<svg viewBox="0 0 60 60" width="100%" height="100%" id="minibutton"></svg>`);
+    minibutton = document.getElementById("minibutton");
+    minibutton.style.width = `${height * hrate}`; minibutton.style.height = `${minibutton.style.width}`;
+
+    layer[w_e][floor].forEach((val) => {
+        let x = 30 + ((posi[cur][1]-w_e*100)-(val[1]-w_e*100))*1.5, y = 30 + val[0]-posi[cur][0];
+        minibutton.insertAdjacentHTML("beforeend",`<circle id="mini${val[2]}" cx="${x}" cy="${y}" r="1.0" fill="red" onclick="move(${val[2]})"/>`);
+    });
+    document.getElementById(`mini${at}`).remove();
+}  
 
 function posi_to_theta(x,z){
     let rotate;
@@ -442,6 +459,8 @@ function handleResize() {
     canvas.width = `${height * hrate}`; canvas.height = `${canvas.width}`;
     mwidth = canvas.width; mheight = canvas.height;
 
+    minibutton.style.width = `${height * hrate}`; minibutton.style.height = `${minibutton.style.width}`;
+
     //レンダラーサイズ変更
     renderer.setSize(width, height);
     //カメラアスペクト比変更
@@ -473,7 +492,6 @@ function render() {
     x *= -1; z *= -1;
     //矢印の移動
     for (let i = 0; i < arrows.length; ++i) arrows[i].position.set(15*x+fixedposi[i][0], -1.3, 15*z+fixedposi[i][1]);
-    //draw();
 }
 
 //削除
@@ -483,7 +501,7 @@ function del() {
         cancelAnimationFrame(reqdraw);
         cancelAnimationFrame(reqrender);
         arrows = [];
-        stage.remove(); canvas.remove();
+        stage.remove(); canvas.remove(); minibutton.remove();
         document.getElementById("delb").remove();
         loaded *= -1;
     }

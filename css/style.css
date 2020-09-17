@@ -14,8 +14,8 @@ body, html {
     position: absolute;
     top: 0;
     left: 0;
-    font-size: 50px;
-    width: 50px;
+    font-size: 7vmax;
+    width: 7vmax;
 }
 
 .showa{
@@ -55,4 +55,11 @@ body, html {
     top: 0;
     right: 0;
     z-index: 4;
+}
+
+#minibutton{
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 5;
 }
