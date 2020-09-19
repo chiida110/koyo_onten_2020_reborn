@@ -1,6 +1,6 @@
 let stage, canvas, context, sphere, width, height, scene, camera, renderer, element, controls,
-    loaded = -1, images = [], arrows = [],　fixedposi = [], cur, mwidth, mheight, floor, hrate,
-    reqdraw, reqrender, mypro, proa, stdiv, stsvg, minibutton;
+    loaded = -1, images = [], imglen, arrows = [],　fixedposi = [], cur, mwidth, mheight, floor, hrate,
+    reqdraw, reqrender, mypro, proa, stsvg, minibutton, mapz = 0.8;
 
 //座標
 const posi = [
@@ -65,19 +65,20 @@ const posi = [
     [12.6,155.1,1],
     [12.6,159.1,1],
     [77.1,152.9,0],
-    [56,186.8,0],
+    [41.2,186.5,0],
     [47.6,124.9,1], //60
     [82.2,96.8,1],  //bridge
     [82.5,101.7,0], //bridge
     [68,118.1,0],
+    [61.3,186.5,0],
 // ↑__ ここまで西校舎
-    [88.1,21.6,-1], //0
-    [46.7,34.7,-1],   //65
+    [88.1,21.6,-1], //0 //65
+    [46.7,34.7,-1],
     [11.8,34.7,-1],
     [10.4,91.4,-1],
     [44.4,91.4,-1],
-    [80.5,91.4,-1], //5
-    [72.4,118.1,-1],   //70
+    [80.5,91.4,-1], //5 //70
+    [72.4,118.1,-1],
     [27.1,116.2,-1],
     [6.6,151.2,-1],
 // ↑__ ここまで踊り場
@@ -162,8 +163,8 @@ const connect = [
     [45,46],
     [45,47],
     [47,48],
-    [46,59],
-    [47,59],
+    [47,64],
+    [46,64],
     [48,59],
     [41,49],
     [49,50],
@@ -177,7 +178,8 @@ const connect = [
     [num+8,56],
     [56,55],
     [56,57],
-    [61,62]
+    [61,62],
+    [64,59]
 ];
 
 //頂点ごとに整理
@@ -203,13 +205,11 @@ for(let i=0; i<posi.length; ++i){
 
 this.addEventListener("load", ()=>{
     for(let i=0; i<3; ++i){
-        stdiv = document.getElementById(`div${i}`);
         stsvg = document.getElementById(`svg${i}`);
-        
         let minus = 0;
         if(i == 2) minus += 100;
         layer[Math.round(0.4*i)][i%2].forEach((val) => {
-             stsvg.insertAdjacentHTML("beforeend",`<circle cx="${150-1.5*(val[1]-minus)}" cy="${val[0]}" r="1.7" fill="red" onclick="show(${val[2]})"/>`);
+            stsvg.insertAdjacentHTML("beforeend",`<circle cx="${1500-15*(val[1]-minus)}" cy="${10*val[0]}" r="17" fill="red" onclick="show(${val[2]})"/>`);
         });
     }
 });
@@ -222,23 +222,25 @@ function show(src) {
     stage = document.getElementById("stage");
 
     //画像読み込み
+    const srcs = ["images/Koyo-East-text-1.png","images/Koyo-East-text-2.png","images/Koyo-West-text-1.png","images/Koyo-West-text-2.png","images/arrow.png"];
+    imglen = srcs.length;
+
     let cnt = 0;
-    if(images.length != num+1+4){ //数注意!!
+    if(images.length != num+1+imglen){ //数注意!!
         stage.insertAdjacentHTML("afterbegin", "<progress id='mypro' value='0' max='100'>0%</progress>");
         stage.insertAdjacentHTML("afterbegin", "<a id='proa'>0%</a>");
         mypro = document.getElementById("mypro"); proa = document.getElementById("proa");
 
       (async () => {
         let provec = [];
-        const srcs = ["images/school0.png","images/school1.png","images/school2.png","images/arrow.png"];
 
         function imgload(url,number){ 
             return new Promise((resolve)=>{
                 const loader = new THREE.TextureLoader().load(url,(tex)=>{
                     images[number] = tex;
                     cnt++;
-                    mypro.value = Math.floor(cnt/(num+1+4)*100);
-                    proa.innerText = Math.floor(cnt/(num+1+4)*100) + "%";
+                    mypro.value = Math.floor(cnt/(num+1+imglen)*100);
+                    proa.innerText = Math.floor(cnt/(num+1+imglen)*100) + "%";
                     resolve();
                 });
             });
@@ -247,15 +249,15 @@ function show(src) {
         for(let i = 0; i < num; ++i) provec.push(imgload("images/image"+String(i)+".JPG",i));
         provec.push(imgload("images/arrow.png",num));
 
-        for (let i = 0; i < 4; i++) {
+        for (let i = 0; i < imglen; i++) {
             provec.push( new Promise((resolve)=>{
                 let img = new Image();
                 img.src = srcs[i];
                 img.addEventListener("load", ()=>{
                     images[num+1+i] = img;
                     cnt++;
-                    mypro.value = Math.floor(cnt/(num+1+4)*100);
-                    proa.innerText = Math.floor(cnt/(num+1+4)*100) + "%";
+                    mypro.value = Math.floor(cnt/(num+1+imglen)*100);
+                    proa.innerText = Math.floor(cnt/(num+1+imglen)*100) + "%";
                     resolve();
                 });
             }));
@@ -336,28 +338,6 @@ function show(src) {
     }
 }
 
-//minimap描画
-//地図は1500*1000
-
-function draw (){
-    reqdraw = requestAnimationFrame(draw);
-
-    let ratex = posi[cur][1]*0.01, ratey = posi[cur][0]*0.01;
-    let mapimg = images[num+1+floor+Math.floor(ratex)*2];
-
-    ratex = Math.floor(ratex)+1 - ratex;
-
-    context.fillStyle = "white";
-    context.fillRect(0,0,canvas.width,canvas.height);
-    //1500*1000のうち600*600の描画
-    context.drawImage(mapimg,1500*ratex-300,1000*ratey-300,600,600,0,0,mwidth,mheight);
-    const theta = posi_to_theta(camera.position.z, -camera.position.x);
-
-    context.translate(mwidth*0.5,mheight*0.5); context.rotate(-theta);
-    context.drawImage(images[num+4],0,0,128,128,-mwidth*0.03,-mheight*0.03,mwidth*0.06,mheight*0.06);
-    context.rotate(theta); context.translate(-mwidth*0.5,-mheight*0.5);
-}
-
 //クリック
 function click(x,y) {
     const mouse = new THREE.Vector2();
@@ -384,6 +364,8 @@ function click(x,y) {
     }
 }
 
+//移動
+
 function move(to){
     //画面変更・位置更新
     sphere.material.map = images[to];
@@ -398,18 +380,42 @@ function move(to){
     mini_button(to);
 }
 
+//minimap描画
+//地図は1500*1000
+
+function draw (){
+    reqdraw = requestAnimationFrame(draw);
+
+    let ratex = posi[cur][1]*0.01, ratey = posi[cur][0]*0.01;
+    let mapimg = images[num+1+floor+Math.floor(ratex)*2];
+
+    ratex = Math.floor(ratex)+1 - ratex;
+
+    context.fillStyle = "white";
+    context.fillRect(0,0,mwidth,mheight);
+    //1500*1000のうち(1000*mapz)*(1000*mapz)の描画
+    context.drawImage(mapimg,1500*ratex-500*mapz,1000*ratey-500*mapz,1000*mapz,1000*mapz,0,0,mwidth,mheight);
+    const theta = posi_to_theta(camera.position.z, -camera.position.x);
+
+    context.translate(mwidth*0.5,mheight*0.5); context.rotate(-theta);
+    context.drawImage(images[num+imglen],0,0,128,128,-mwidth*0.04,-mheight*0.04,mwidth*0.08,mheight*0.08);
+    context.rotate(theta); context.translate(-mwidth*0.5,-mheight*0.5);
+}
+
+//minimap描画
+
 function mini_button(at){
     if(minibutton != undefined) minibutton.remove();
     let w_e = Math.floor(posi[cur][1]/100);
     let x = 150-1.5*(posi[cur][1]-w_e*100), y = posi[cur][0];
 
-    document.body.insertAdjacentHTML("afterbegin",`<svg viewBox="0 0 60 60" width="100%" height="100%" id="minibutton"></svg>`);
+    document.body.insertAdjacentHTML("afterbegin",`<svg viewBox="0 0 ${100*mapz} ${100*mapz}" width="100%" height="100%" id="minibutton"></svg>`);
     minibutton = document.getElementById("minibutton");
     minibutton.style.width = `${height * hrate}`; minibutton.style.height = `${minibutton.style.width}`;
 
     layer[w_e][floor].forEach((val) => {
-        let x = 30 + ((posi[cur][1]-w_e*100)-(val[1]-w_e*100))*1.5, y = 30 + val[0]-posi[cur][0];
-        minibutton.insertAdjacentHTML("beforeend",`<circle id="mini${val[2]}" cx="${x}" cy="${y}" r="1.0" fill="red" onclick="move(${val[2]})"/>`);
+        let x = 50*mapz + ((posi[cur][1]-w_e*100)-(val[1]-w_e*100))*1.5, y = 50*mapz + val[0]-posi[cur][0];
+        minibutton.insertAdjacentHTML("beforeend",`<circle id="mini${val[2]}" cx="${x}" cy="${y}" r="1.4" fill="red" onclick="move(${val[2]})"/>`);
     });
     document.getElementById(`mini${at}`).remove();
 }  
@@ -443,6 +449,8 @@ function generateArrows(src) {
         //半径0.6の円周上に固定
         fixedposi.push([xmove * Math.sqrt(0.49 / (xmove * xmove + zmove * zmove)), zmove * Math.sqrt(0.49 / (xmove * xmove + zmove * zmove))]);
 
+        //safariは挙動がおかしいので改良してください
+        //if(safari)...
         arrow.rotation.y = posi_to_theta(xmove,zmove);
 
         scene.add(arrow);
@@ -454,8 +462,8 @@ function handleResize() {
     width = stage.clientWidth;
     height = stage.clientHeight;
     //canvas更新
-    if(width >= height) hrate = 0.4;
-    else hrate = 0.3;
+    if(width >= height) hrate = 0.31;
+    else hrate = 0.21;
     canvas.width = `${height * hrate}`; canvas.height = `${canvas.width}`;
     mwidth = canvas.width; mheight = canvas.height;
 

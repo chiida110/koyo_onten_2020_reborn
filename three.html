@@ -7,8 +7,32 @@
   	<script src="js/three.min.js"></script>
   	<script src="js/DeviceOrientationControls.min.js"></script>
   	<script src="js/OrbitControls.min.js"></script>
+  	<script src="js/jquery-3.5.1.min.js"></script>
   	<script src="main.js"></script>
 	<title>Map | 音展2020</title>
+    <script>
+        // Map_E1
+        $.ajax({
+            type: 'get',
+            url: './images/Koyo-East-text-1.svg' //ここにパスを入れる（環境に合わせて変更）
+        }).done(function(data) {
+            $('#Map_E1').prepend(data);
+        });
+        // Map_E2
+        $.ajax({
+            type: 'get',
+            url: './images/Koyo-East-text-2.svg' //ここにパスを入れる（環境に合わせて変更）
+        }).done(function(data) {
+            $('#Map_E2').prepend(data);
+        });
+        // Map_west
+        $.ajax({
+            type: 'get',
+            url: './images/Koyo-West-text-1.svg' //ここにパスを入れる（環境に合わせて変更）
+        }).done(function(data) {
+            $('#Map_E3').prepend(data);
+        });
+    </script>
 </head>
 <body>
 	<div class="Ptitle">
@@ -22,16 +46,13 @@
 	<div class="St">地図</div>
 	<div class="Maps">
 		<div class="start_div" id="div0">
-    		<img class="start_img" src="images/school0.png">
-    		<svg viewBox="0 0 150 100" width="100%" height="100%" class="start_svg" id="svg0"></svg>
+            <div id="Map_E1"></div>
   		</div>
   		<div class="start_div" id="div1">
-    		<img class="start_img" src="images/school1.png">
-    		<svg viewBox="0 0 150 100" width="100%" height="100%" class="start_svg" id="svg1"></svg>
+    		<div id="Map_E2"></div>
   		</div>
   		<div class="start_div" id="div2">
-    		<img class="start_img" src="images/school2.png">
-    		<svg viewBox="0 0 150 100" width="100%" height="100%" class="start_svg" id="svg2"></svg>
+  			<div id="Map_E3"></div>
   		</div>
 	</div>
 
@@ -59,7 +80,7 @@
 		.Ptitle {
 			border-bottom: 5px solid rgb(255, 160, 00);
 			color: rgb(255, 160, 00);
-			font-family: Rafale;
+			font-family: 'Rafale';
 		}
 		.St {
 			font-family: Meryo UI;
