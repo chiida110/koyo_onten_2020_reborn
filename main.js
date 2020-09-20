@@ -1,6 +1,6 @@
 let stage, canvas, context, sphere, width, height, scene, camera, renderer, element, controls,
     loaded = -1, images = [], imglen, arrows = [],　fixedposi = [], cur, mwidth, mheight, floor, hrate,
-    reqdraw, reqrender, mypro, proa, stsvg, minibutton, mapz = 0.8;
+    reqdraw, reqrender, mypro, proa, stsvg, minibutton, mapz = 0.8, target_meta;
 
 //座標
 const posi = [
@@ -204,15 +204,45 @@ for(let i=0; i<posi.length; ++i){
 }
 
 this.addEventListener("load", ()=>{
-    for(let i=0; i<3; ++i){
-        stsvg = document.getElementById(`svg${i}`);
-        let minus = 0;
-        if(i == 2) minus += 100;
-        layer[Math.round(0.4*i)][i%2].forEach((val) => {
-            stsvg.insertAdjacentHTML("beforeend",`<circle cx="${1500-15*(val[1]-minus)}" cy="${10*val[0]}" r="17" fill="red" onclick="show(${val[2]})"/>`);
-        });
-    }
+    //ajaxは非同期処理なので全画像loadしてから赤丸つけて下さい!!!
+    $.when(
+        //そのうちこの辺の処理並列にして下さい!!!
+        //Map_E1
+        $.ajax({
+            type: 'get',
+            url: './images/Koyo-East-text-1.svg', //ここにパスを入れる（環境に合わせて変更）
+        }).done(function(data) {
+            if(data instanceof XMLDocument) data = $(data).find("svg");
+            $("#Map_E1").prepend(data);
+        }),
+        // Map_E2
+        $.ajax({
+            type: 'get',
+            url: './images/Koyo-East-text-2.svg' //ここにパスを入れる（環境に合わせて変更）
+        }).done(function(data) {
+            if(data instanceof XMLDocument) data = $(data).find("svg");
+            $("#Map_E2").prepend(data);
+        }),
+        // Map_west
+        $.ajax({
+            type: 'get',
+            url: './images/Koyo-West-text-1.svg' //ここにパスを入れる（環境に合わせて変更）
+        }).done(function(data) {
+            if(data instanceof XMLDocument) data = $(data).find("svg");
+            $("#Map_E3").prepend(data);
+        })
+    ).done(() => {
+        for(let i=0; i<3; ++i){
+            stsvg = document.getElementById(`svg${i}`);
+            let minus = 0;
+            if(i == 2) minus += 100;
+            layer[Math.round(0.4*i)][i%2].forEach((val) => {
+                stsvg.insertAdjacentHTML("beforeend",`<circle cx="${1500-15*(val[1]-minus)}" cy="${10*val[0]}" r="17" fill="red" onclick="show(${val[2]})"/>`);
+            });
+        }
+    });
 });
+
 
 function show(src) {
     if (loaded == 1) return;
@@ -220,6 +250,8 @@ function show(src) {
 
     document.body.insertAdjacentHTML("afterbegin","<div id='stage'></div>");
     stage = document.getElementById("stage");
+    target_meta = document.querySelector("meta[name='viewport']");
+    target_meta.setAttribute("content", 'width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no');
 
     //画像読み込み
     const srcs = ["images/Koyo-East-text-1.png","images/Koyo-East-text-2.png","images/Koyo-West-text-1.png","images/Koyo-West-text-2.png","images/arrow.png"];
@@ -263,7 +295,13 @@ function show(src) {
             }));
         }
 
-        await Promise.all(provec);
+        let cur = 0, limit = 8;
+        while(1){
+            let exe_provec = provec.slice(cur,cur+limit);
+            if(exe_provec.length == 0) break;
+            await Promise.all(exe_provec);
+            cur += limit;
+        }
 
         mypro.remove(); proa.remove();
         init();
@@ -308,6 +346,8 @@ function show(src) {
         setOrbitControls();
         stage.appendChild(element);
         render();
+
+        target_meta.setAttribute("content", 'width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=2.0,user-scalable=yes');
 
         //minimapのcanvas
         canvas = document.getElementById("minimap");
@@ -402,7 +442,7 @@ function draw (){
     context.rotate(theta); context.translate(-mwidth*0.5,-mheight*0.5);
 }
 
-//minimap描画
+//赤点描画
 
 function mini_button(at){
     if(minibutton != undefined) minibutton.remove();
@@ -411,11 +451,11 @@ function mini_button(at){
 
     document.body.insertAdjacentHTML("afterbegin",`<svg viewBox="0 0 ${100*mapz} ${100*mapz}" width="100%" height="100%" id="minibutton"></svg>`);
     minibutton = document.getElementById("minibutton");
-    minibutton.style.width = `${height * hrate}`; minibutton.style.height = `${minibutton.style.width}`;
+    minibutton.style.width = `${height * hrate}px`; minibutton.style.height = minibutton.style.width;
 
     layer[w_e][floor].forEach((val) => {
         let x = 50*mapz + ((posi[cur][1]-w_e*100)-(val[1]-w_e*100))*1.5, y = 50*mapz + val[0]-posi[cur][0];
-        minibutton.insertAdjacentHTML("beforeend",`<circle id="mini${val[2]}" cx="${x}" cy="${y}" r="1.4" fill="red" onclick="move(${val[2]})"/>`);
+        minibutton.insertAdjacentHTML("beforeend",`<circle id="mini${val[2]}" cx="${x}" cy="${y}" r="1.6" fill="red" onclick="move(${val[2]})"/>`);
     });
     document.getElementById(`mini${at}`).remove();
 }  
@@ -467,7 +507,7 @@ function handleResize() {
     canvas.width = `${height * hrate}`; canvas.height = `${canvas.width}`;
     mwidth = canvas.width; mheight = canvas.height;
 
-    minibutton.style.width = `${height * hrate}`; minibutton.style.height = `${minibutton.style.width}`;
+    minibutton.style.width = `${height * hrate}px`; minibutton.style.height = minibutton.style.width;
 
     //レンダラーサイズ変更
     renderer.setSize(width, height);
@@ -483,7 +523,7 @@ function setOrbitControls() {
     //各種設定
     controls.enableDamping = true;
     controls.enableZoom = false;
-    controls.enablePan = true;
+    controls.enablePan = false;
     //ダンピング係数
     controls.dampingFactor = 0.15;
     // 視点の速さ
@@ -511,6 +551,7 @@ function del() {
         arrows = [];
         stage.remove(); canvas.remove(); minibutton.remove();
         document.getElementById("delb").remove();
+        document.querySelector("meta[name='viewport']").setAttribute("content", 'width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=2.5,user-scalable=yes');
         loaded *= -1;
     }
 }
