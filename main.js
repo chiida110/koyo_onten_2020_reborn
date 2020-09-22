@@ -1,6 +1,6 @@
 let stage, canvas, context, sphere, width, height, scene, camera, renderer, element, controls,
     loaded = -1, images = [], imglen, arrows = [],　fixedposi = [], cur, mwidth, mheight, floor, hrate,
-    reqdraw, reqrender, mypro, proa, stsvg, minibutton, mapz = 0.8, target_meta;
+    callbackdraw, callbackrender, mypro, proa, stsvg, minibutton, mapz = 0.8, target_meta, hidden = -1;
 
 //座標
 const posi = [
@@ -259,6 +259,9 @@ function show(src) {
 
     let cnt = 0;
     if(images.length != num+1+imglen){ //数注意!!
+
+    //画像を読みこむときの処理
+
         stage.insertAdjacentHTML("afterbegin", "<progress id='mypro' value='0' max='100'>0%</progress>");
         stage.insertAdjacentHTML("afterbegin", "<a id='proa'>0%</a>");
         mypro = document.getElementById("mypro"); proa = document.getElementById("proa");
@@ -266,7 +269,7 @@ function show(src) {
       (async () => {
         let provec = [];
 
-        function imgload(url,number){ 
+        function threeload(url,number){ 
             return new Promise((resolve)=>{
                 const loader = new THREE.TextureLoader().load(url,(tex)=>{
                     images[number] = tex;
@@ -278,40 +281,43 @@ function show(src) {
             });
         }
 
-        for(let i = 0; i < num; ++i) provec.push(imgload("images/image"+String(i)+".JPG",i));
-        provec.push(imgload("images/arrow.png",num));
-
-        for (let i = 0; i < imglen; i++) {
-            provec.push( new Promise((resolve)=>{
+        function imgload(number){
+            return new Promise((resolve)=>{
                 let img = new Image();
-                img.src = srcs[i];
+                img.src = srcs[number];
                 img.addEventListener("load", ()=>{
-                    images[num+1+i] = img;
+                    images[num+1+number] = img;
                     cnt++;
                     mypro.value = Math.floor(cnt/(num+1+imglen)*100);
                     proa.innerText = Math.floor(cnt/(num+1+imglen)*100) + "%";
                     resolve();
                 });
-            }));
+            });
         }
 
-        let cur = 0, limit = 8;
-        while(1){
-            let exe_provec = provec.slice(cur,cur+limit);
-            if(exe_provec.length == 0) break;
-            await Promise.all(exe_provec);
-            cur += limit;
-        }
+        async function wait(){
+            await Promise.all(provec);
+            provec = [];
+        } 
 
+        for(let i = 0; i < num; i++){
+            provec.push(threeload("images/image"+String(i)+".JPG",i));
+            if((i+1) % 5 == 0 || i+1 == num) await wait();
+        }
+        
+        for (let i = 0; i < imglen; i++) provec.push(imgload(i));
+        provec.push(threeload("images/arrow.png",num));
+        await wait();
+
+    //読み込み終了時の処理
         mypro.remove(); proa.remove();
+
+
         init();
       })();
     } else init();
 
     function init() {
-        document.body.insertAdjacentHTML("afterbegin","<input type='button' id='delb' value='X' onclick='del()'/>");
-        document.body.insertAdjacentHTML("afterbegin","<canvas id='minimap'></canvas>");
-
         width = stage.clientWidth;
         height = stage.clientHeight;
         scene = new THREE.Scene();
@@ -348,6 +354,7 @@ function show(src) {
         render();
 
         target_meta.setAttribute("content", 'width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=2.0,user-scalable=yes');
+        document.body.insertAdjacentHTML("afterbegin","<canvas id='minimap'></canvas>");
 
         //minimapのcanvas
         canvas = document.getElementById("minimap");
@@ -356,6 +363,9 @@ function show(src) {
         mini_button(src);
         handleResize();
         draw();
+
+        document.body.insertAdjacentHTML("afterbegin","<input type='button' id='delb' value='X' onclick='del()'/>");
+        document.body.insertAdjacentHTML("afterbegin","<button id='hideb' style='z-index:4; position:absolute; left:100px;' onclick='hide_show()'>クソみたいなボタン</button>");
 
         let check = false;
         element.addEventListener("touchend", (e) => {
@@ -416,6 +426,7 @@ function move(to){
     //矢印・minimap更新
     arrows.forEach((val) => {scene.remove(val);});
     generateArrows(to);
+    cancelAnimationFrame(callbackdraw);
     draw();
     mini_button(to);
 }
@@ -424,7 +435,7 @@ function move(to){
 //地図は1500*1000
 
 function draw (){
-    reqdraw = requestAnimationFrame(draw);
+    callbackdraw = requestAnimationFrame(draw);
 
     let ratex = posi[cur][1]*0.01, ratey = posi[cur][0]*0.01;
     let mapimg = images[num+1+floor+Math.floor(ratex)*2];
@@ -433,8 +444,15 @@ function draw (){
 
     context.fillStyle = "white";
     context.fillRect(0,0,mwidth,mheight);
-    //1500*1000のうち(1000*mapz)*(1000*mapz)の描画
-    context.drawImage(mapimg,1500*ratex-500*mapz,1000*ratey-500*mapz,1000*mapz,1000*mapz,0,0,mwidth,mheight);
+
+    //1500*1000のうち(1000*mapz)*(1000*mapz)の枠の中で描画
+    let sx = Math.max(1500*ratex-500*mapz,0), sy = Math.max(1000*ratey-500*mapz,0);
+    let sw = Math.min(1500*ratex-500*mapz,0)+1000*mapz, sh = Math.min(1000*ratey-500*mapz,0)+1000*mapz;
+        sw -= Math.max(sx+sw-1500,0); sh -= Math.max(sy+sh-1000,0);
+    let dx = Math.max(-(1500*ratex-500*mapz)*mwidth/(1000*mapz),0), dy = Math.max(-(1000*ratey-500*mapz)*mheight/(1000*mapz),0);
+    let dw = sw/(1000*mapz)*mwidth, dh = sh/(1000*mapz)*mheight;
+
+    context.drawImage(mapimg,sx,sy,sw,sh,dx,dy,dw,dh);
     const theta = posi_to_theta(camera.position.z, -camera.position.x);
 
     context.translate(mwidth*0.5,mheight*0.5); context.rotate(-theta);
@@ -489,12 +507,25 @@ function generateArrows(src) {
         //半径0.6の円周上に固定
         fixedposi.push([xmove * Math.sqrt(0.49 / (xmove * xmove + zmove * zmove)), zmove * Math.sqrt(0.49 / (xmove * xmove + zmove * zmove))]);
 
-        //safariは挙動がおかしいので改良してください
-        //if(safari)...
         arrow.rotation.y = posi_to_theta(xmove,zmove);
 
         scene.add(arrow);
     }
+}
+
+function hide_show(){
+    if(hidden == -1){
+        minimap.style.display = "none";
+        minibutton.style.display = "none";
+        document.getElementById("delb").style.display = "none";
+        arrows.forEach((val) => {scene.remove(val);});
+    } else {
+        minimap.style.display = "block";
+        minibutton.style.display = "block";
+        document.getElementById("delb").style.display = "block";
+        arrows.forEach((val) => {scene.add(val);});
+    }
+    hidden *= -1;
 }
 
 // サイズ調整
@@ -532,7 +563,7 @@ function setOrbitControls() {
 
 //描画
 function render() {
-    reqrender = requestAnimationFrame(render);
+    callbackrender = requestAnimationFrame(render);
 
     renderer.render(scene, camera);
     controls.update();
@@ -546,11 +577,12 @@ function render() {
 function del() {
     if (loaded == -1) return;
     else {
-        cancelAnimationFrame(reqdraw);
-        cancelAnimationFrame(reqrender);
+        cancelAnimationFrame(callbackdraw);
+        cancelAnimationFrame(callbackrender);
         arrows = [];
         stage.remove(); canvas.remove(); minibutton.remove();
         document.getElementById("delb").remove();
+        document.getElementById("hideb").remove();
         document.querySelector("meta[name='viewport']").setAttribute("content", 'width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=2.5,user-scalable=yes');
         loaded *= -1;
     }
