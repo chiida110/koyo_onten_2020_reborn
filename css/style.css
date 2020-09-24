@@ -1,21 +1,155 @@
-* {
-    margin: 0;
-    padding: 0;
-    border: 0;
-}
-
 body, html {
     overflow: auto;
     height: 100%;
 }
-
-#delb {
-    z-index: 4;
+#spotviewer {
+    width: 100%;
+    height: 21%;
+    background-color: blue;
+    z-index: 7;
+    transition-duration: .5s;
+    position: fixed;
+    overflow-x: auto;
+    white-space: nowrap;
+    -ms-overflow-style: none;    /* IE, Edge 対応 */
+    scrollbar-width: none;
+}
+#spotviewer::-webkit-scrollbar {  /* Chrome, Safari 対応 */
+    display:none;
+}
+.content {
+    display: inline-block;
+    height: 100%;
+    margin: 0 1% 0;
+    /*font-size: 0;*/
+    /*height: 80px;*/
+    width: 40vmin;
+    background-color: gray;
+}
+#menubar {
+    z-index: 6;
+    width: 42vmin;
+    height: 13vmin;
     position: absolute;
+    background-color: white;
+    position: fixed;
+    transition-duration: .5s;
+    border-right: 2px solid black;
+    border-bottom: 2px solid black;
+}
+#showb {
+    /*z-index: 5;*/
+    position: absolute;
+    top: 11vmin;
+    left: 2vmin;
+    height: 5vmin;
+    width: 5vmin;
+    border-bottom: 1vmin solid rgb(255, 160, 00);
+    border-right: 1vmin solid rgb(255, 160, 00);
+    transform: rotate(45deg);
+}
+#delb {
+    z-index: 6;
+    position: absolute;
+    top: 1vmin;
+    height: 7vmin;
+    width: 8vmin;
+    margin: 2vmin 0 16px 2vmin;
+}
+#delbC {
+    height: 1vmin;
+    width: 9vmin;
+    transform: rotate(45deg);
+    margin: 3vmin 0 0 0;
+    background-color: rgb(255, 130, 00);
+}
+#delbC::after {
+    content: "";
+    position: absolute;
+    width:  9vmin;
+    height: 1vmin;
+    background: rgb(255, 130, 00);
+    margin-top: 3vmin;
+    transform: rotate(-90deg);
+    margin: 0;
+}
+#menub {
+    z-index: 10;
+    position: absolute;
+    top: 1vmin;
+    left: 15vmin;
+    height: 7vmin;
+    width: 7vmin;
+    margin: 2vmin 0 2vmin;
+    transition-duration: .5s;
+}
+.menubS {
+    position: relative;
+    width: 1.4vmin;
+    height: 1.4vmin;
+    background-color: rgb(255, 130, 00);
+    margin-left: 2.8vmin;
+}
+.menubS:before {
+    content: "";
+    position: absolute;
+    left: -2.8vmin;
+    width:  1.4vmin;
+    height: 1.4vmin;
+    background-color: rgb(255, 130, 00);
+}
+.menubS:after {
+    content: "";
+    position: absolute;
+    left: 2.8vmin;
+    width:  1.4vmin;
+    height: 1.4vmin;
+    background-color: rgb(255, 130, 00);
+}
+#menub div:nth-child(1) {
     top: 0;
-    left: 0;
-    font-size: 4vmax;
-    width: 4vmax;
+}
+#menub div:nth-child(2) {
+    top: 1.4vmin;
+}
+#menub div:nth-child(3) {
+    top: 2.8vmin;
+}
+#changeb {
+    z-index: 6;
+    /*position: absolute;*/
+    top: 1vmin;
+    left: 29vmin;
+    height: 7vmin;
+    width: 10vmin;
+    margin: 2vmin 0 2vmin;
+    background-color: gray;
+    display: inline-block;           /* 改行なしのブロック要素 */
+    position: relative;                  /* 高さ */
+    text-align: center;              /* 水平方向は中央揃え */
+    line-height: 7vmin;
+    font-size: 2.5vmin;
+}
+#changeb span {
+    display: block;                  /* ブロック要素 */
+    position: absolute;              /* 親要素の左上を基準位置 */
+    width: 100%;                     /* 横幅 */
+    height: 100%;                    /* 高さ */
+    border: 2px solid #333;          /* 罫線 */
+    transform-style: preserve-3d;    /* 重なりを3Dで表示 */
+    transition: 0.5s;   /* 変化時間 */
+}
+#changeb span:nth-child(1) {
+    background-color: #ffffff;   /* Buttonボタンの色 */
+    color: #000000;          /* Buttonの文字の色 */
+    transform: rotateX(0deg);        /* 横軸の回転なし */
+    transform-origin: 0 50%  -30px;  /* transformの起点 */
+}
+#changeb span:nth-child(2) {
+    background-color: #000000;   /* Clickボタンの色 */
+    color: #ffffff;          /* Clickの文字の色 */
+    transform: rotateX(-90deg);      /* 横軸で前方に90度回転 */
+    transform-origin: 0 50%  -30px;  /* transformの起点 */
 }
 
 .showa{
@@ -46,7 +180,7 @@ body, html {
     left: 0;
     width: 100%;
     height: 100%;
-    z-index: 3;
+    z-index: 4;
     position: absolute;
 }
 
@@ -54,12 +188,14 @@ body, html {
     position: absolute;
     top: 0;
     right: 0;
-    z-index: 4;
+    z-index: 5;
+    border-left: 2px solid black;
+    border-bottom: 2px solid black;
 }
 
 #minibutton{
     position: absolute;
     top: 0;
     right: 0;
-    z-index: 5;
+    z-index: 6;
 }

@@ -1,8 +1,9 @@
 let stage, canvas, context, sphere, width, height, scene, camera, renderer, element, controls,
     loaded = -1, images = [], imglen, arrows = [],　fixedposi = [], cur, mwidth, mheight, floor, hrate,
-    callbackdraw, callbackrender, mypro, proa, stsvg, minibutton, mapz = 0.8, target_meta, hidden = -1;
+    callbackdraw, callbackrender, mypro, proa, stsvg, minibutton, mapz = 0.8, target_meta, hidden = -1, spot = -1;
 
 //座標
+
 const posi = [
     [57.8,21.6,1], //0
     [66.9,21.6,1],
@@ -77,17 +78,19 @@ const posi = [
     [11.8,34.7,-1],
     [10.4,91.4,-1],
     [44.4,91.4,-1],
-    [80.5,91.4,-1], //5 //70
+    [81.5,91.4,-1], //5 //70
     [72.4,118.1,-1],
     [27.1,116.2,-1],
     [6.6,151.2,-1],
+    [150,115.5,-1]
 // ↑__ ここまで踊り場
 ];
 
-const dummy = 9;
+const dummy = 10;
 const num = posi.length-dummy;
 
 //二点間の線記入
+
 const connect = [
     [0,1],
     [1,2],
@@ -150,7 +153,7 @@ const connect = [
     [37,38],
     [38,num+5],
     [39,40],
-    [39,62],
+    [39,74],
     [40,63],
     [63,num+6],
     [num+6,60],
@@ -179,10 +182,12 @@ const connect = [
     [56,55],
     [56,57],
     [61,62],
+    [62,74],
     [64,59]
 ];
 
 //頂点ごとに整理
+
 let map = new Array(posi.length);
 for (let i = 0; i < posi.length; ++i) map[i] = new Array();
 connect.forEach((val) => {
@@ -191,6 +196,7 @@ connect.forEach((val) => {
 });
 
 //階で整理
+
 let layer = [ 
     [ [],[]    ],
     [ [],[],[] ]
@@ -203,10 +209,10 @@ for(let i=0; i<posi.length; ++i){
     layer[j][posi[i][2]].push([ posi[i][0],posi[i][1],i ]);
 }
 
+//homeのmap(svg)と赤点
+
 this.addEventListener("load", ()=>{
-    //ajaxは非同期処理なので全画像loadしてから赤丸つけて下さい!!!
     $.when(
-        //そのうちこの辺の処理並列にして下さい!!!
         //Map_E1
         $.ajax({
             type: 'get',
@@ -243,6 +249,7 @@ this.addEventListener("load", ()=>{
     });
 });
 
+//streetview開始
 
 function show(src) {
     if (loaded == 1) return;
@@ -304,7 +311,7 @@ function show(src) {
             provec.push(threeload("images/image"+String(i)+".JPG",i));
             if((i+1) % 5 == 0 || i+1 == num) await wait();
         }
-        
+
         for (let i = 0; i < imglen; i++) provec.push(imgload(i));
         provec.push(threeload("images/arrow.png",num));
         await wait();
@@ -316,6 +323,8 @@ function show(src) {
         init();
       })();
     } else init();
+
+    //初期化
 
     function init() {
         width = stage.clientWidth;
@@ -354,7 +363,18 @@ function show(src) {
         render();
 
         target_meta.setAttribute("content", 'width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=2.0,user-scalable=yes');
-        document.body.insertAdjacentHTML("afterbegin","<canvas id='minimap'></canvas>");
+        document.body.insertAdjacentHTML("afterbegin",`<div id='menubar' style='top: 0;'>
+            <div id='delb' onclick='del()'><div id='delbC'/></div></div>
+            <div id='menub' onclick='spotSerect()'><div class='menubS'></div><div class='menubS'></div><div class='menubS'></div></div>
+            <div id='changeb' onclick='hide_show()'>
+            <span id='btnS2' style="transform: rotateX(90deg);">非表示</span><span id='btnS1' style="transform: rotateX(00deg);">表示</span></div>
+            </div>
+            <div id='spotviewer' style='top: -21%;'>
+            <div class="content"></div><div class="content"></div><div class="content"></div><div class="content"></div><div class="content"></div><div class="content"></div><div class="content"></div><div class="content"></div><div class="content"></div><div class="content"></div>
+            </div>
+            <canvas id='minimap'></canvas>
+        `);
+        // document.body.insertAdjacentHTML("afterbegin","<canvas id='minimap'></canvas>");
 
         //minimapのcanvas
         canvas = document.getElementById("minimap");
@@ -363,9 +383,6 @@ function show(src) {
         mini_button(src);
         handleResize();
         draw();
-
-        document.body.insertAdjacentHTML("afterbegin","<input type='button' id='delb' value='X' onclick='del()'/>");
-        document.body.insertAdjacentHTML("afterbegin","<button id='hideb' style='z-index:4; position:absolute; left:100px;' onclick='hide_show()'>クソみたいなボタン</button>");
 
         let check = false;
         element.addEventListener("touchend", (e) => {
@@ -389,6 +406,7 @@ function show(src) {
 }
 
 //クリック
+
 function click(x,y) {
     const mouse = new THREE.Vector2();
     mouse.x = (x / width) * 2 - 1;
@@ -456,11 +474,11 @@ function draw (){
     const theta = posi_to_theta(camera.position.z, -camera.position.x);
 
     context.translate(mwidth*0.5,mheight*0.5); context.rotate(-theta);
-    context.drawImage(images[num+imglen],0,0,128,128,-mwidth*0.04,-mheight*0.04,mwidth*0.08,mheight*0.08);
+    context.drawImage(images[num+imglen],0,0,128,128,-mwidth*0.05,-mheight*0.05,mwidth*0.1,mheight*0.1);
     context.rotate(theta); context.translate(-mwidth*0.5,-mheight*0.5);
 }
 
-//赤点描画
+//mininapの赤点描画
 
 function mini_button(at){
     if(minibutton != undefined) minibutton.remove();
@@ -476,8 +494,9 @@ function mini_button(at){
         minibutton.insertAdjacentHTML("beforeend",`<circle id="mini${val[2]}" cx="${x}" cy="${y}" r="1.6" fill="red" onclick="move(${val[2]})"/>`);
     });
     document.getElementById(`mini${at}`).remove();
-}  
+}
 
+//逆三角関数
 function posi_to_theta(x,z){
     let rotate;
     x *= -1; z *= -1;
@@ -487,9 +506,12 @@ function posi_to_theta(x,z){
     } else {
         rotate = Math.atan(x/z);
         if (rotate * x < 0 || (rotate == 0 && z < 0)) rotate += Math.PI;
+        else rotate += Math.PI * 2;
     }
     return rotate;
 }
+
+//矢印生成
 
 function generateArrows(src) {
     const geo = new THREE.BoxGeometry(0.5, 0, 0.5);
@@ -513,27 +535,54 @@ function generateArrows(src) {
     }
 }
 
+//UI非表示
+
 function hide_show(){
     if(hidden == -1){
         minimap.style.display = "none";
         minibutton.style.display = "none";
-        document.getElementById("delb").style.display = "none";
         arrows.forEach((val) => {scene.remove(val);});
+        btnS1.style.transform = "rotateX(90deg)";
+        btnS2.style.transform = "rotateX(0deg)";
+        document.getElementById("menubar").style.top = "calc(-13vmin - 2px)";
+        document.getElementById("spotviewer").style.top = "-21%";
+        document.getElementById("menub").style.transform ="rotate(0deg)"
+        document.getElementById("menubar").insertAdjacentHTML("afterbegin","<div id='showb' onclick='hide_show()'/>");
     } else {
         minimap.style.display = "block";
         minibutton.style.display = "block";
-        document.getElementById("delb").style.display = "block";
         arrows.forEach((val) => {scene.add(val);});
+        btnS1.style.transform = "rotateX(0deg)";
+        btnS2.style.transform = "rotateX(-90deg)";
+        document.getElementById("menubar").style.top = "0";
+        document.getElementById("showb").remove();
     }
     hidden *= -1;
 }
 
+// スポットセレクト
+function spotSerect() {
+    if(spot == -1){
+        document.getElementById("spotviewer").style.top = "0";
+        document.getElementById("menubar").style.top = "21%";
+        document.getElementById("menub").style.transform ="rotate(-135deg)"
+    } else {
+        document.getElementById("spotviewer").style.top = "-21%";
+        document.getElementById("menubar").style.top = "0";
+        document.getElementById("menub").style.transform ="rotate(0deg)"
+    }
+    spot *= -1;
+}
+
+// minimap
+
 // サイズ調整
+
 function handleResize() {
     width = stage.clientWidth;
     height = stage.clientHeight;
     //canvas更新
-    if(width >= height) hrate = 0.31;
+    if(width*1.6 >= height) hrate = 0.31;
     else hrate = 0.21;
     canvas.width = `${height * hrate}`; canvas.height = `${canvas.width}`;
     mwidth = canvas.width; mheight = canvas.height;
@@ -548,6 +597,7 @@ function handleResize() {
 }
 
 // マウスの視点操作
+
 function setOrbitControls() {
     controls = new THREE.OrbitControls(camera, element);
     controls.target.set(0, 0, 0);
@@ -562,6 +612,7 @@ function setOrbitControls() {
 }
 
 //描画
+
 function render() {
     callbackrender = requestAnimationFrame(render);
 
@@ -574,6 +625,7 @@ function render() {
 }
 
 //削除
+
 function del() {
     if (loaded == -1) return;
     else {
@@ -582,7 +634,9 @@ function del() {
         arrows = [];
         stage.remove(); canvas.remove(); minibutton.remove();
         document.getElementById("delb").remove();
-        document.getElementById("hideb").remove();
+        document.getElementById("menub").remove();
+        document.getElementById("menubar").remove();
+        document.getElementById("spotviewer").remove();
         document.querySelector("meta[name='viewport']").setAttribute("content", 'width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=2.5,user-scalable=yes');
         loaded *= -1;
     }
