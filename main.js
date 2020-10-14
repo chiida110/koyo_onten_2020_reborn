@@ -1,6 +1,7 @@
 let stage, canvas, context, sphere, width, height, scene, camera, renderer, element, controls,
     loaded = -1, images = [], imglen, arrows = [],　fixedposi = [], cur, mwidth, mheight, floor, hrate,
-    callbackdraw, callbackrender, mypro, proa, stsvg, minibutton, mapz = 0.8, target_meta, hidden = -1, spot = -1;
+    callbackdraw, callbackrender, mypro, proa, stsvg, minibutton, mapz = 0.8, mapas = 0.6,
+    target_meta, hidden = -1, spot = -1;
 
 //座標
 
@@ -309,10 +310,14 @@ function show(src) {
 
         for(let i = 0; i < num; i++){
             provec.push(threeload("images/image"+String(i)+".JPG",i));
-            if((i+1) % 5 == 0 || i+1 == num) await wait();
+            /* if((i+1) % 5 == 0 || i+1 == num) */ await wait();
         }
 
-        for (let i = 0; i < imglen; i++) provec.push(imgload(i));
+        for (let i = 0; i < imglen; i++){
+            provec.push(imgload(i));
+            /* if((i+1) % 5 == 0 || i+1 == num) */ await wait();
+        }
+
         provec.push(threeload("images/arrow.png",num));
         await wait();
 
@@ -363,18 +368,37 @@ function show(src) {
         render();
 
         target_meta.setAttribute("content", 'width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=2.0,user-scalable=yes');
-        document.body.insertAdjacentHTML("afterbegin",`<div id='menubar' style='top: 0;'>
-            <div id='delb' onclick='del()'><div id='delbC'/></div></div>
-            <div id='menub' onclick='spotSerect()'><div class='menubS'></div><div class='menubS'></div><div class='menubS'></div></div>
-            <div id='changeb' onclick='hide_show()'>
-            <span id='btnS2' style="transform: rotateX(90deg);">非表示</span><span id='btnS1' style="transform: rotateX(00deg);">表示</span></div>
+        document.body.insertAdjacentHTML("afterbegin",`
+            <div id='menubar' style='top: 0;'>
+                <div id='delb' onclick='del()'>
+                    <div id='delbC'/></div>
+                </div>
+
+                <div id='menub' onclick='spotSerect()'>
+                    <div class='menubS'></div>
+                    <div class='menubS'></div>
+                    <div class='menubS'></div>
+                </div>
+
+                <div id='changeb' onclick='hide_show()'>
+                    <span id='btnS2' style="transform: rotateX(90deg);">非表示</span><span id='btnS1' style="transform: rotateX(00deg);">表示</span></div>
+                </div>
+
+                <div id='spotviewer' style='top: -21%;'>
+                <div class="content"></div>
+                <div class="content"></div>
+                <div class="content"></div>
+                <div class="content"></div>
+                <div class="content"></div>
+                <div class="content"></div>
+                <div class="content"></div>
+                <div class="content"></div>
+                <div class="content"></div>
+                <div class="content"></div>
             </div>
-            <div id='spotviewer' style='top: -21%;'>
-            <div class="content"></div><div class="content"></div><div class="content"></div><div class="content"></div><div class="content"></div><div class="content"></div><div class="content"></div><div class="content"></div><div class="content"></div><div class="content"></div>
-            </div>
+
             <canvas id='minimap'></canvas>
         `);
-        // document.body.insertAdjacentHTML("afterbegin","<canvas id='minimap'></canvas>");
 
         //minimapのcanvas
         canvas = document.getElementById("minimap");
@@ -464,17 +488,18 @@ function draw (){
     context.fillRect(0,0,mwidth,mheight);
 
     //1500*1000のうち(1000*mapz)*(1000*mapz)の枠の中で描画
-    let sx = Math.max(1500*ratex-500*mapz,0), sy = Math.max(1000*ratey-500*mapz,0);
-    let sw = Math.min(1500*ratex-500*mapz,0)+1000*mapz, sh = Math.min(1000*ratey-500*mapz,0)+1000*mapz;
+    let wpix = 1000*mapz, hpix = 1000*mapz*mapas;
+    let sx = Math.max(1500*ratex-wpix*0.5,0), sy = Math.max(1000*ratey-hpix*0.5,0);
+    let sw = Math.min(1500*ratex-wpix*0.5,0)+1000*mapz, sh = (Math.min(1000*ratey-hpix*0.5,0)+1000*mapz)*mapas;
         sw -= Math.max(sx+sw-1500,0); sh -= Math.max(sy+sh-1000,0);
-    let dx = Math.max(-(1500*ratex-500*mapz)*mwidth/(1000*mapz),0), dy = Math.max(-(1000*ratey-500*mapz)*mheight/(1000*mapz),0);
-    let dw = sw/(1000*mapz)*mwidth, dh = sh/(1000*mapz)*mheight;
+    let dx = Math.max(-(1500*ratex-wpix*0.5)*mwidth/wpix,0), dy = Math.max(-(1000*ratey-hpix*0.5)*mheight/hpix,0);
+    let dw = sw*mwidth/wpix, dh = sh*mheight/hpix;
 
     context.drawImage(mapimg,sx,sy,sw,sh,dx,dy,dw,dh);
     const theta = posi_to_theta(camera.position.z, -camera.position.x);
 
     context.translate(mwidth*0.5,mheight*0.5); context.rotate(-theta);
-    context.drawImage(images[num+imglen],0,0,128,128,-mwidth*0.05,-mheight*0.05,mwidth*0.1,mheight*0.1);
+    context.drawImage(images[num+imglen],0,0,128,128,-mwidth*0.09*mapas,-mheight*0.09,mwidth*0.18*mapas,mheight*0.18);
     context.rotate(theta); context.translate(-mwidth*0.5,-mheight*0.5);
 }
 
@@ -485,12 +510,12 @@ function mini_button(at){
     let w_e = Math.floor(posi[cur][1]/100);
     let x = 150-1.5*(posi[cur][1]-w_e*100), y = posi[cur][0];
 
-    document.body.insertAdjacentHTML("afterbegin",`<svg viewBox="0 0 ${100*mapz} ${100*mapz}" width="100%" height="100%" id="minibutton"></svg>`);
+    document.body.insertAdjacentHTML("afterbegin",`<svg viewBox="0 0 ${100*mapz} ${100*mapz*mapas}" width="100%" height="100%" id="minibutton"></svg>`);
     minibutton = document.getElementById("minibutton");
-    minibutton.style.width = `${height * hrate}px`; minibutton.style.height = minibutton.style.width;
+    minibutton.style.width = `${height * hrate}px`; minibutton.style.height = `${height * hrate * mapas}px`;
 
     layer[w_e][floor].forEach((val) => {
-        let x = 50*mapz + ((posi[cur][1]-w_e*100)-(val[1]-w_e*100))*1.5, y = 50*mapz + val[0]-posi[cur][0];
+        let x = 50*mapz + ((posi[cur][1]-w_e*100)-(val[1]-w_e*100))*1.5, y = 50*mapz*mapas + val[0]-posi[cur][0];
         minibutton.insertAdjacentHTML("beforeend",`<circle id="mini${val[2]}" cx="${x}" cy="${y}" r="1.6" fill="red" onclick="move(${val[2]})"/>`);
     });
     document.getElementById(`mini${at}`).remove();
@@ -584,10 +609,10 @@ function handleResize() {
     //canvas更新
     if(width*1.6 >= height) hrate = 0.31;
     else hrate = 0.21;
-    canvas.width = `${height * hrate}`; canvas.height = `${canvas.width}`;
+    canvas.width = `${height * hrate}`; canvas.height = `${canvas.width * mapas}`;
     mwidth = canvas.width; mheight = canvas.height;
 
-    minibutton.style.width = `${height * hrate}px`; minibutton.style.height = minibutton.style.width;
+    minibutton.style.width = `${height * hrate}px`; minibutton.style.height = `${height * hrate * mapas}px`;
 
     //レンダラーサイズ変更
     renderer.setSize(width, height);
