@@ -1,6 +1,6 @@
 let stage, canvas, context, sphere, width, height, scene, camera, renderer, element, controls,
     loaded = -1, images = [], imglen, arrows = [],　fixedposi = [], cur, mwidth, mheight, floor, hrate,
-    callbackdraw, callbackrender, mypro, proa, stsvg, minibutton, mapz = 0.8, mapas = 0.6,
+    callbackdraw, callbackrender, mypro, prospa, stsvg, minibutton, mapz = 0.8, mapas = 0.65,
     target_meta, hidden = -1, spot = -1;
 
 //座標
@@ -14,14 +14,14 @@ const posi = [
     [57.8,31.7,1], //5
     [42.3,31.7,1],
     [24.2,31.7,1],
-    [7,31.7,1],
-    [7,48.6,1],
-    [7,74.1,1], //10
-    [7,88.3,1],
-    [24.4,88.3,1],
-    [42.3,88.3,1],
-    [67,88.3,1],
-    [77.5,88.3,1], //15
+    [7.4,31.7,1],
+    [7.4,48.6,1],
+    [7.4,74.1,1], //10
+    [7.4,88.4,1],
+    [24.4,88.4,1],
+    [42.3,88.4,1],
+    [67,88.4,1],
+    [77.5,88.4,1], //15
     [77.5,74,1],
     [77.5,48.6,1],
     [42.3,48.6,1],
@@ -36,31 +36,31 @@ const posi = [
     [77.5,31.7,0],
     [42.3,31.7,0],
     [24.2,31.7,0],
-    [7,31.7,0],
-    [7,48.6,0], //30
-    [7,74.1,0],
-    [7,88.2,0],
-    [20.2,88.2,0],
-    [42.3,88.2,0],
+    [7.4,31.7,0],
+    [7.4,48.6,0], //30
+    [7.4,74.1,0],
+    [7.4,88.3,0],
+    [20.2,88.3,0],
+    [42.3,88.3,0],
     [42.3,74.1,0], //35
     [42.3,48.9,0],
-    [61.7,88.2,0],
-    [77.5,88.2,0],
+    [61.7,88.3,0],
+    [77.5,88.3,0],
 // ↑__ ここまで東校舎1F
-    [72.4,123.6,0],
+    [74.0,123.6,0],
     [68,123.6,0], //40
-    [68,138.3,0],
-    [87.4,138.3,0],
+    [68,138.2,0],
+    [87.4,138.2,0],
     [87.4,152.9,0],
     [87.4,164.9,0],
-    [82.4,171.8,0], //45
-    [82.4,186.5,0],
+    [82.6,171.8,0], //45
+    [82.6,186.5,0],
     [61.3,171.8,0],
     [42.9,171.8,0],
-    [47.6,138.3,0],
-    [32.3,138.3,0], //50
+    [47.6,138.2,0],
+    [32.3,138.2,0], //50
     [32.3,118.7,0],
-    [12.6,138.3,0],
+    [12.6,138.2,0],
     [12.6,148,0],
     [12.6,160.6,0],
     [12.6,151.5,1], //55
@@ -77,9 +77,9 @@ const posi = [
     [88.1,21.6,-1], //0 //65
     [46.7,34.7,-1],
     [11.8,34.7,-1],
-    [10.4,91.4,-1],
-    [44.4,91.4,-1],
-    [81.5,91.4,-1], //5 //70
+    [10.6,91.4,-1],
+    [45.5,91.4,-1],
+    [80.7,91.4,-1], //5 //70
     [72.4,118.1,-1],
     [27.1,116.2,-1],
     [6.6,151.2,-1],
@@ -244,7 +244,8 @@ this.addEventListener("load", ()=>{
             let minus = 0;
             if(i == 2) minus += 100;
             layer[Math.round(0.4*i)][i%2].forEach((val) => {
-                stsvg.insertAdjacentHTML("beforeend",`<circle cx="${1500-15*(val[1]-minus)}" cy="${10*val[0]}" r="17" fill="red" onclick="show(${val[2]})"/>`);
+                stsvg.insertAdjacentHTML("beforeend",`<rect x="${1500-15*(val[1]-minus)-16}" y="${10*(val[0]-1.6)}" width="32" height="32"
+                fill="rgb(192,226,247)" onclick="show(${val[2]})"/>`);
             });
         }
     });
@@ -256,13 +257,14 @@ function show(src) {
     if (loaded == 1) return;
     loaded *= -1;
 
-    document.body.insertAdjacentHTML("afterbegin","<div id='stage'></div>");
-    stage = document.getElementById("stage");
     target_meta = document.querySelector("meta[name='viewport']");
     target_meta.setAttribute("content", 'width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no');
+    document.body.insertAdjacentHTML("afterbegin","<div id='stage'></div>");
+    stage = document.getElementById("stage");
+    stage.style.backgroundImage = `url(images/image${Math.floor(Math.random()*65)}.JPG)`;
 
     //画像読み込み
-    const srcs = ["images/Koyo-East-text-1.png","images/Koyo-East-text-2.png","images/Koyo-West-text-1.png","images/Koyo-West-text-2.png","images/arrow.png"];
+    const srcs = ["images/Koyo-East-text-1.png","images/Koyo-East-text-2.png","images/Koyo-West-text-1.png","images/Koyo-West-text-2.png","images/blue_arrow.png"];
     imglen = srcs.length;
 
     let cnt = 0;
@@ -270,9 +272,14 @@ function show(src) {
 
     //画像を読みこむときの処理
 
-        stage.insertAdjacentHTML("afterbegin", "<progress id='mypro' value='0' max='100'>0%</progress>");
-        stage.insertAdjacentHTML("afterbegin", "<a id='proa'>0%</a>");
-        mypro = document.getElementById("mypro"); proa = document.getElementById("proa");
+        stage.insertAdjacentHTML("afterbegin", `
+            <progress id="mypro" value="0" max="100">0%</progress>
+            <span style="position:absolute; bottom:9%; right:7%; text-shadow: 3px 3px 3px rgb(50,50,50); font-size:4vw; color:rgb(255,184,31);">
+                Now&nbspLoading...<span id="prospa" style="margin-left: 7%;">0%</span>
+            </span>
+        `);
+
+        mypro = document.getElementById("mypro"); prospa = document.getElementById("prospa");
 
       (async () => {
         let provec = [];
@@ -283,7 +290,7 @@ function show(src) {
                     images[number] = tex;
                     cnt++;
                     mypro.value = Math.floor(cnt/(num+1+imglen)*100);
-                    proa.innerText = Math.floor(cnt/(num+1+imglen)*100) + "%";
+                    prospa.innerText = Math.floor(cnt/(num+1+imglen)*100) + "%";
                     resolve();
                 });
             });
@@ -297,7 +304,7 @@ function show(src) {
                     images[num+1+number] = img;
                     cnt++;
                     mypro.value = Math.floor(cnt/(num+1+imglen)*100);
-                    proa.innerText = Math.floor(cnt/(num+1+imglen)*100) + "%";
+                    prospa.innerText = Math.floor(cnt/(num+1+imglen)*100) + "%";
                     resolve();
                 });
             });
@@ -322,7 +329,7 @@ function show(src) {
         await wait();
 
     //読み込み終了時の処理
-        mypro.remove(); proa.remove();
+        mypro.remove(); prospa.parentNode.remove();
 
 
         init();
@@ -342,7 +349,7 @@ function show(src) {
         scene.add(camera);
 
         //球の作成
-        const geometry = new THREE.SphereGeometry(8, 32, 32);
+        const geometry = new THREE.SphereGeometry(8, 64, 64);
         geometry.scale(-1, 1, 1);
         const material = new THREE.MeshBasicMaterial({map: images[src]});
 
@@ -484,7 +491,7 @@ function draw (){
 
     ratex = Math.floor(ratex)+1 - ratex;
 
-    context.fillStyle = "white";
+    context.fillStyle = `rgb(245,245,245)`;
     context.fillRect(0,0,mwidth,mheight);
 
     //1500*1000のうち(1000*mapz)*(1000*mapz)の枠の中で描画
@@ -499,7 +506,7 @@ function draw (){
     const theta = posi_to_theta(camera.position.z, -camera.position.x);
 
     context.translate(mwidth*0.5,mheight*0.5); context.rotate(-theta);
-    context.drawImage(images[num+imglen],0,0,128,128,-mwidth*0.09*mapas,-mheight*0.09,mwidth*0.18*mapas,mheight*0.18);
+    context.drawImage(images[num+imglen],0,0,128,128,-mwidth*0.17*mapas,-mheight*0.17,mwidth*0.34*mapas,mheight*0.34);
     context.rotate(theta); context.translate(-mwidth*0.5,-mheight*0.5);
 }
 
@@ -516,7 +523,9 @@ function mini_button(at){
 
     layer[w_e][floor].forEach((val) => {
         let x = 50*mapz + ((posi[cur][1]-w_e*100)-(val[1]-w_e*100))*1.5, y = 50*mapz*mapas + val[0]-posi[cur][0];
-        minibutton.insertAdjacentHTML("beforeend",`<circle id="mini${val[2]}" cx="${x}" cy="${y}" r="1.6" fill="red" onclick="move(${val[2]})"/>`);
+        //minibutton.insertAdjacentHTML("beforeend",`<circle id="mini${val[2]}" cx="${x}" cy="${y}" r="1.6" fill="rgb(${68},${170},${196})" onclick="move(${val[2]})"/>`);
+        minibutton.insertAdjacentHTML("beforeend",`<rect id="mini${val[2]}" x="${x-1.6}" y="${y-1.6}" width="3.2" height="3.2"
+         fill="rgb(192,226,247)" onclick="move(${val[2]})"/>`);
     });
     document.getElementById(`mini${at}`).remove();
 }
@@ -551,8 +560,10 @@ function generateArrows(src) {
 
         let xmove = posi[map[src][i]][0] - posi[src][0],
             zmove = posi[map[src][i]][1] - posi[src][1];
-        //半径0.6の円周上に固定
-        fixedposi.push([xmove * Math.sqrt(0.49 / (xmove * xmove + zmove * zmove)), zmove * Math.sqrt(0.49 / (xmove * xmove + zmove * zmove))]);
+
+        //半径
+        let r = 0.75
+        fixedposi.push([xmove * Math.sqrt(r*r / (xmove * xmove + zmove * zmove)), zmove * Math.sqrt(r*r / (xmove * xmove + zmove * zmove))]);
 
         arrow.rotation.y = posi_to_theta(xmove,zmove);
 
