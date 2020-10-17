@@ -1,58 +1,63 @@
 .border-2 {
-                fill: rgb(245, 245, 245) !important;
-            }
+    fill: rgb(200, 200, 200);
+    stroke: initial;
+    stroke-linecap: initial;
+    stroke-width: initial;
+}
 
-            .border-1 {
-                fill: #ffffff;
-                stroke: rgb(210, 210, 210);
-                stroke-linecap: square;
-                stroke-width: 4px;
-            }
-
-
-            /* 光庭など */
-
-            .null {
-                fill: rgb(245, 245, 245) !important;
-                stroke: rgb(210, 210, 210) !important;
-                stroke-linecap: square !important;
-                stroke-width: 4px !important;
-            }
+.border-1 {
+    fill: #ffffff;
+    stroke: rgb(180, 180, 180);
+    stroke-linecap: square;
+    stroke-width: 4px;
+}
 
 
-            /* 道など */
+/* 光庭など */
 
-            .space {
-                fill: #fffff4 !important;
-                /*
+.null {
+    fill: rgb(200, 200, 200);
+    stroke: rgb(180, 180, 180);
+    stroke-linecap: square;
+    stroke-width: 4px;
+}
+
+
+/* 道など */
+
+.space {
+    fill: #fffff4;
+    /*
     stroke: none;
     stroke-linecap: square;
     stroke-width: 4px;
     */
-            }
+}
 
 
-            /* 部屋(教室など) */
+/* 部屋(教室など) */
 
-            .room {
-                fill: rgb(250, 250, 250) !important;
-            }
-
-
-            /* 緑(中庭など) */
-
-            .clear {
-                fill: rgb(230, 255, 230) !important;
-            }
+.room {
+    fill: rgb(230, 230, 230);
+}
 
 
-            /* プール */
+/* 緑(中庭など) */
 
-            .pool {
-                fill: #eef9ff !important;
-            }
+.clear {
+    fill: rgb(200, 225, 200);
+    stroke: none;
+}
 
-            text {
-                display: initial !important;
-                fill: #a0a0a0 !important;
-            }
+
+/* プール */
+
+.pool {
+    fill: rgb(200, 225, 255);
+}
+
+text {
+    font-family: sans-serif;
+    display: initial;
+    fill: rgb(80, 80, 80);
+}

@@ -1,5 +1,5 @@
 let stage, canvas, context, sphere, width, height, scene, camera, renderer, element, controls,
-    loaded = -1, images = [], imglen, arrows = [],　fixedposi = [], cur, mwidth, mheight, floor, hrate,
+    images = [], imglen, arrows = [],　fixedposi = [], cur, mwidth, mheight, floor, hrate,
     callbackdraw, callbackrender, mypro, prospa, stsvg, minibutton, mapz = 0.8, mapas = 0.65,
     target_meta, hidden = -1, spot = -1;
 
@@ -68,20 +68,21 @@ const posi = [
     [12.6,159.1,1],
     [77.1,152.9,0],
     [41.2,186.5,0],
-    [47.6,124.9,1], //60
+    [50.2,125,1], //60
     [82.2,96.8,1],  //bridge
     [82.5,101.7,0], //bridge
     [68,118.1,0],
     [61.3,186.5,0],
+    [37.7,125,1], //65
 // ↑__ ここまで西校舎
-    [88.1,21.6,-1], //0 //65
+    [88.1,21.6,-1], //0
     [46.7,34.7,-1],
     [11.8,34.7,-1],
     [10.6,91.4,-1],
-    [45.5,91.4,-1],
-    [80.7,91.4,-1], //5 //70
+    [45.5,91.4,-1],     //70
+    [80.7,91.4,-1], //5
     [72.4,118.1,-1],
-    [27.1,116.2,-1],
+    [27.1,114.2,-1],
     [6.6,151.2,-1],
     [150,115.5,-1]
 // ↑__ ここまで踊り場
@@ -154,10 +155,11 @@ const connect = [
     [37,38],
     [38,num+5],
     [39,40],
-    [39,74],
+    [39,num+9],
     [40,63],
     [63,num+6],
     [num+6,60],
+    [60,65],
     [40,41],
     [41,42],
     [41,58],
@@ -174,7 +176,7 @@ const connect = [
     [49,50],
     [50,51],
     [51,num+7],
-    [num+7,60],
+    [num+7,65],
     [50,52],
     [52,53],
     [53,54],
@@ -183,8 +185,8 @@ const connect = [
     [56,55],
     [56,57],
     [61,62],
-    [62,74],
-    [64,59]
+    [62,num+9],
+    [64,59],
 ];
 
 //頂点ごとに整理
@@ -210,71 +212,32 @@ for(let i=0; i<posi.length; ++i){
     layer[j][posi[i][2]].push([ posi[i][0],posi[i][1],i ]);
 }
 
-//homeのmap(svg)と赤点
-
-this.addEventListener("load", ()=>{
-    $.when(
-        //Map_E1
-        $.ajax({
-            type: 'get',
-            url: './images/Koyo-East-text-1.svg', //ここにパスを入れる（環境に合わせて変更）
-        }).done(function(data) {
-            if(data instanceof XMLDocument) data = $(data).find("svg");
-            $("#Map_E1").prepend(data);
-        }),
-        // Map_E2
-        $.ajax({
-            type: 'get',
-            url: './images/Koyo-East-text-2.svg' //ここにパスを入れる（環境に合わせて変更）
-        }).done(function(data) {
-            if(data instanceof XMLDocument) data = $(data).find("svg");
-            $("#Map_E2").prepend(data);
-        }),
-        // Map_west
-        $.ajax({
-            type: 'get',
-            url: './images/Koyo-West-text-1.svg' //ここにパスを入れる（環境に合わせて変更）
-        }).done(function(data) {
-            if(data instanceof XMLDocument) data = $(data).find("svg");
-            $("#Map_E3").prepend(data);
-        })
-    ).done(() => {
-        for(let i=0; i<3; ++i){
-            stsvg = document.getElementById(`svg${i}`);
-            let minus = 0;
-            if(i == 2) minus += 100;
-            layer[Math.round(0.4*i)][i%2].forEach((val) => {
-                stsvg.insertAdjacentHTML("beforeend",`<rect x="${1500-15*(val[1]-minus)-16}" y="${10*(val[0]-1.6)}" width="32" height="32"
-                fill="rgb(192,226,247)" onclick="show(${val[2]})"/>`);
-            });
-        }
-    });
-});
-
 //streetview開始
 
-function show(src) {
-    if (loaded == 1) return;
-    loaded *= -1;
+const query = location.search;
+const val = location.search.split("=");
 
-    target_meta = document.querySelector("meta[name='viewport']");
-    target_meta.setAttribute("content", 'width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no');
+window.addEventListener("load", () => {
+    const src = decodeURIComponent(val[1]);
+    // target_meta = document.querySelector("meta[name='viewport']");
+    // target_meta.setAttribute("content", 'width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no');
     document.body.insertAdjacentHTML("afterbegin","<div id='stage'></div>");
     stage = document.getElementById("stage");
-    stage.style.backgroundImage = `url(images/image${Math.floor(Math.random()*65)}.JPG)`;
+    stage.style.backgroundImage = `url(images/image${Math.floor(Math.random()*66)}.JPG)`;
 
     //画像読み込み
     const srcs = ["images/Koyo-East-text-1.png","images/Koyo-East-text-2.png","images/Koyo-West-text-1.png","images/Koyo-West-text-2.png","images/blue_arrow.png"];
     imglen = srcs.length;
 
     let cnt = 0;
+    // window.scrollTo(0,0);
     if(images.length != num+1+imglen){ //数注意!!
 
     //画像を読みこむときの処理
 
         stage.insertAdjacentHTML("afterbegin", `
             <progress id="mypro" value="0" max="100">0%</progress>
-            <span style="position:absolute; bottom:9%; right:7%; text-shadow: 3px 3px 3px rgb(50,50,50); font-size:4vw; color:rgb(255,184,31);">
+            <span id="now_loading">
                 Now&nbspLoading...<span id="prospa" style="margin-left: 7%;">0%</span>
             </span>
         `);
@@ -374,9 +337,9 @@ function show(src) {
         stage.appendChild(element);
         render();
 
-        target_meta.setAttribute("content", 'width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=2.0,user-scalable=yes');
+        // target_meta.setAttribute("content", 'width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=2.0,user-scalable=yes');
         document.body.insertAdjacentHTML("afterbegin",`
-            <div id='menubar' style='top: 0;'>
+            <div id='menubar' style='top: 0; left: 0;'>
                 <div id='delb' onclick='del()'>
                     <div id='delbC'/></div>
                 </div>
@@ -434,7 +397,7 @@ function show(src) {
 
         window.addEventListener("resize", handleResize, false);
     }
-}
+});
 
 //クリック
 
@@ -663,17 +626,14 @@ function render() {
 //削除
 
 function del() {
-    if (loaded == -1) return;
-    else {
-        cancelAnimationFrame(callbackdraw);
-        cancelAnimationFrame(callbackrender);
-        arrows = [];
-        stage.remove(); canvas.remove(); minibutton.remove();
-        document.getElementById("delb").remove();
-        document.getElementById("menub").remove();
-        document.getElementById("menubar").remove();
-        document.getElementById("spotviewer").remove();
-        document.querySelector("meta[name='viewport']").setAttribute("content", 'width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=2.5,user-scalable=yes');
-        loaded *= -1;
-    }
+    cancelAnimationFrame(callbackdraw);
+    cancelAnimationFrame(callbackrender);
+    arrows = [];
+    stage.remove(); canvas.remove(); minibutton.remove();
+    document.getElementById("delb").remove();
+    document.getElementById("menub").remove();
+    document.getElementById("menubar").remove();
+    document.getElementById("spotviewer").remove();
+    // document.querySelector("meta[name='viewport']").setAttribute("content", 'width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=2.5,user-scalable=yes');
+    history.back();
 }

@@ -200,12 +200,21 @@ body, html {
     z-index: 6;
 }
 
+#now_loading{
+    position:absolute;
+    bottom:8vh;
+    right:7vw;
+    text-shadow: 3px 3px 3px rgb(50,50,50);
+    font-size:5vw; 
+    color:rgb(255,184,31);
+}
+
 #mypro{
     position: absolute;
-    bottom: 2%;
-    left: 2%;
-    width: 96%;
-    height: 6%;
+    bottom: 2vh;
+    left: 2vw;
+    width: 96vw;
+    height: 5vh;
     z-index: 5;
 
     -webkit-appearance: none; /*Chrome,Safari*/
