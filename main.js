@@ -247,7 +247,7 @@ window.addEventListener("load", () => {
       (async () => {
         let provec = [];
 
-        function threeload(url,number){ 
+        function threeload(url,number){
             return new Promise((resolve)=>{
                 const loader = new THREE.TextureLoader().load(url,(tex)=>{
                     images[number] = tex;
@@ -350,13 +350,12 @@ window.addEventListener("load", () => {
                     <div class='menubS'></div>
                 </div>
 
-                <div id='changeb' onclick='hide_show()'>
-                    <span id='btnS2' style="transform: rotateX(90deg);">非表示</span><span id='btnS1' style="transform: rotateX(00deg);">表示</span></div>
+                <img src="images/hide.png" id='changeb' onclick='hide_show()'></img>
                 </div>
 
-                <div id='spotviewer' style='top: -21%;'>
-                <div class="content"></div>
-                <div class="content"></div>
+                <div id='spotviewer'>
+                <div class="content" style="background-image: url(images/link01.png); margin-left: 1%;"><div class="cnts">オーバーブリッジ</div></div>
+                <div class="content" style="background-image: url(images/link02.png)"><div class="cnts">光庭</div></div>
                 <div class="content"></div>
                 <div class="content"></div>
                 <div class="content"></div>
@@ -537,22 +536,20 @@ function generateArrows(src) {
 //UI非表示
 
 function hide_show(){
+    if(width*1.6 >= height) high = 30;
+    else high = 20;
     if(hidden == -1){
         minimap.style.display = "none";
         minibutton.style.display = "none";
         arrows.forEach((val) => {scene.remove(val);});
-        btnS1.style.transform = "rotateX(90deg)";
-        btnS2.style.transform = "rotateX(0deg)";
         document.getElementById("menubar").style.top = "calc(-13vmin - 2px)";
-        document.getElementById("spotviewer").style.top = "-21%";
+        document.getElementById("spotviewer").style.top = `-${high}%`;
         document.getElementById("menub").style.transform ="rotate(0deg)"
-        document.getElementById("menubar").insertAdjacentHTML("afterbegin","<div id='showb' onclick='hide_show()'/>");
+        document.body.insertAdjacentHTML("afterbegin","<div id='showb' onclick='hide_show()'><div class='showbv'></div></div>");
     } else {
         minimap.style.display = "block";
         minibutton.style.display = "block";
         arrows.forEach((val) => {scene.add(val);});
-        btnS1.style.transform = "rotateX(0deg)";
-        btnS2.style.transform = "rotateX(-90deg)";
         document.getElementById("menubar").style.top = "0";
         document.getElementById("showb").remove();
     }
@@ -561,12 +558,14 @@ function hide_show(){
 
 // スポットセレクト
 function spotSerect() {
+    if(width*1.6 >= height) high = 30;
+    else high = 20;
     if(spot == -1){
         document.getElementById("spotviewer").style.top = "0";
-        document.getElementById("menubar").style.top = "21%";
+        document.getElementById("menubar").style.top = `${high}%`;
         document.getElementById("menub").style.transform ="rotate(-135deg)"
     } else {
-        document.getElementById("spotviewer").style.top = "-21%";
+        document.getElementById("spotviewer").style.top = `-${high}%`;
         document.getElementById("menubar").style.top = "0";
         document.getElementById("menub").style.transform ="rotate(0deg)"
     }

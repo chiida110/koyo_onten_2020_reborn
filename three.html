@@ -5,6 +5,8 @@
 	<meta name="viewport" content="width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=2.5,user-scalable=yes">
 	<link rel="stylesheet" href="css/style.css">
 	<link rel="stylesheet" href="css/map01.css">
+	<link rel="stylesheet" href="css/hamburger.css">
+	<link rel="stylesheet" href="css/footer.css">
   	<script src="js/three.min.js"></script>
   	<script src="js/DeviceOrientationControls.min.js"></script>
   	<script src="js/OrbitControls.min.js"></script>
@@ -13,8 +15,50 @@
 	<title>Map | 音展2020</title>
 </head>
 <body>
+<!-- ハンバーガーメニュー -->
+	<p id="btn">
+		<span id="bar"></span>
+		<span id="bar"></span>
+		<span id="bar"></span>
+	</p>
+	<div id="menu">
+		<ul>
+			<li><a href="Home.html">
+				<span class="msp1">Home</span>
+				<hr class="mhr">
+				<span class="msp2">ホーム</span></a></a></li>
+			<li style="background-color: white;"><a href="Map.html"  style="color: rgb(255, 160, 00);">
+				<span class="msp1">Map</span>
+				<hr class="mhr" style="background-color: rgb(255, 160, 00);">
+				<span class="msp2">地図</span></a></a></li>
+			<li><a href="Club.html">
+				<span class="msp1">Club</span>
+				<hr class="mhr">
+				<span class="msp2">部活動</span></a></a></li>
+			<li><a href="Cafeteria.html">
+				<span class="msp1">Cafeteria</span>
+				<hr class="mhr">
+				<span class="msp2">食堂</span></a></a></li>
+			<li><a href="Timetable.html">
+				<span class="msp1">Timetable</span>
+				<hr class="mhr">
+				<span class="msp2">タイムテーブル</span></a>
+			</a></li>
+			<li><a href="Exhibits.html">
+				<span class="msp1">Exhibits</span>
+				<hr class="mhr">
+				<span class="msp2">展示</span></a>
+			</a></li>
+			<li><a href="Information.html">
+				<span class="msp1">Information</span>
+				<hr class="mhr">
+				<span class="msp2">お知らせ</span></a>
+			</li>
+		</ul>
+	</div>
+
 	<div class="Ptitle">
-		<span>Map&nbsp</span><span style="font-family: Meryo UI; font-size: 10vw; line-height: 10vw;">地図</span>
+		<span>Map</span>
 	</div>
 	<div class="St">ストリートビュー</div>
 	<div class="Sps">
@@ -54,7 +98,9 @@
 			margin: unset;
 			font-family: Meryo;
 			letter-spacing: 2px;
+			width: 100%;
 		}
+		/*ここから中身*/
 		.Ptitle {
 			border-bottom: 5px solid rgb(255, 160, 00);
 			color: rgb(255, 160, 00);
@@ -73,45 +119,18 @@
 			border-bottom: 3px solid rgb(255, 160, 00);
 			line-height: 6vmax;
 		}
-		footer {
-			background-color: rgb(255, 184, 63);
-			padding: 0.1vh 0;
-			display: table-cell;
-		}
-		.Ftitle {
-			font-size: 120px;
-			margin-left: 20%;
-		}
-		footer hr {
-			width: 99%;
-			height: 3px;
-			background-color: white;
-			border: 0;
-			margin: 1% auto 1%;
-		}
-		.Fmemo {
-			width: 95%;
-			margin: 0 auto;
-			font-family: Meryo UI;
-			font-family: Rafale;
-  			color: white;
-		}
-		.Fcont {
-   	 		float: right;
-   	 		text-align: center;
-   	 	}
 		@media (orientation: portrait){
 			/* 縦長 */
 			.Ptitle {
 				width: 99%;
 				font-size: 20vmin;
-				line-height: 20vmin;
-				margin: 5% auto 25px auto;
+				/*line-height: 20vmin;*/
+				margin: 10% auto 25px auto;
 			}
 			.Sps {
 				width: 99%;
 				margin: 5% auto 10% auto;
-				font-size: 3.5vmax;
+				font-size: 3vmax;
 			}
 			.St {
 				width: 99%;
@@ -122,20 +141,13 @@
 	    	.start_div {
 	    		width: 99%;
 	    	}
-			.Fmemo {
-   	 			font-size: 2.9vw;
-   	 		}
-   	 		.Fcont {
-   	 			width: 50%;
-   	 			white-space: nowrap;
-   	 		}
   		}
   		@media (orientation: landscape){
   			/*横長*/
   			.Ptitle {
   				width: 85%;
   				font-size: 14vw;
-  				line-height: 14vw;
+  				/*line-height: 14vw;*/
   				margin: 0 auto 25px auto;
   			}
   			.Sps {
@@ -152,14 +164,8 @@
 			.start_div {
 	    		width: 85%;
 	    	}
-	    	.Fmemo {
-   	 			font-size: 2.9vw;
-   	 		}
-   	 		.Fcont {
-   	 			width: 50%;
-   	 			white-space: nowrap;
-   	 		}
    		}
 	</style>
 </body>
+<script type="text/javascript" src="js/hamburger.js"></script>
 </html>
