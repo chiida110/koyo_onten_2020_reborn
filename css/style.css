@@ -1,4 +1,5 @@
 body, html {
+    margin: unset;
     overflow: auto;
     height: 100%;
 }
@@ -240,6 +241,7 @@ body, html {
     height: 100%;
     z-index: 4;
     position: absolute;
+    object-position: 50% bottom;
 }
 
 #minimap {
