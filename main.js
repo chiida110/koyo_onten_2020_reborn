@@ -1,7 +1,7 @@
 let stage, canvas, context, sphere, width, height, scene, camera, renderer, element, controls,
     images = [], imglen, arrows = [],　fixedposi = [], cur, mwidth, mheight, floor, hrate,
     callbackdraw, callbackrender, mypro, prospa, stsvg, minibutton, mapz = 0.8, mapas = 0.65,
-    target_meta, hidden = -1, spot = -1, mode = 1;
+    target_meta, hidden = -1, spot = -1, mode = 1, high, modep_cnt = [0,0], rotate_flag = true;
 
 //座標
 
@@ -226,8 +226,7 @@ window.addEventListener("load", () => {
         document.body.insertAdjacentHTML("afterbegin", "<p>Error: number out of range</p>");
         return;
     }
-    // target_meta = document.querySelector("meta[name='viewport']");
-    // target_meta.setAttribute("content", 'width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no');
+
     document.body.insertAdjacentHTML("afterbegin","<div id='stage'></div>");
     stage = document.getElementById("stage");
     const bgi_num = Math.floor(Math.random()*num);
@@ -238,7 +237,7 @@ window.addEventListener("load", () => {
     imglen = srcs.length;
 
     let cnt = 0;
-    // window.scrollTo(0,0);
+
     if(images.length != num+1+imglen){ //数注意!!
 
     //画像を読みこむときの処理
@@ -329,9 +328,6 @@ window.addEventListener("load", () => {
         const geometry = new THREE.SphereGeometry(8, 64, 64);
         geometry.scale(-1, 1, 1);
 
-        // let index = (mode+1)/2;
-        // if(mode == 1 && posi[src][3] == 1) index--;
-
         const material = new THREE.MeshBasicMaterial({map: images[src][(mode+1)*(posi[src][3]-1)/2]});
 
         sphere = new THREE.Mesh(geometry, material);
@@ -355,7 +351,6 @@ window.addEventListener("load", () => {
         stage.appendChild(element);
         render();
 
-        // target_meta.setAttribute("content", 'width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=2.0,user-scalable=yes');
         document.body.insertAdjacentHTML("afterbegin",`
             <div id='menubar' style='top: 0; left: 0;'>
                 <div id='delb' onclick='del()'>
@@ -370,24 +365,19 @@ window.addEventListener("load", () => {
 
                 <img src="images/hide.png" id='changeb' onclick='hide_show()'></img>
 
-                <button onclick="change_mode()">クソダサイボタン</button>
-
+                <img src="images/change.png" id="mode" onclick="change_mode()"></img>
             </div>
 
-                <div id='spotviewer'>
-                <div class="content" style="background-image: url(images/link01.png); margin-left: 1%;"><div class="cnts">オーバーブリッジ</div></div>
-                <div class="content" style="background-image: url(images/link02.png)"><div class="cnts">光庭</div></div>
-                <div class="content"></div>
-                <div class="content"></div>
-                <div class="content"></div>
-                <div class="content"></div>
-                <div class="content"></div>
-                <div class="content"></div>
-                <div class="content"></div>
-                <div class="content"></div>
+            <div id='spotviewer'>
+                <div class="content" style="background-image: url(images/link01.png); margin-left: 1%;" onclick="move(62), spotSerect()"><div class="cnts">オーバーブリッジ</div></div>
+                <div class="content" style="background-image: url(images/link02.png)" onclick="move(25), spotSerect()"><div class="cnts">光庭</div></div>
+                <div class="content" style="background-image: url(images/link03.png)" onclick="move(58), spotSerect()"><div class="cnts">食堂</div></div>
+                <div class="content" style="background-image: url(images/link04.png)" onclick="move(65), spotSerect()"><div class="cnts">体育館</div></div>
+                <div class="content" style="background-image: url(images/link05.png)" onclick="move(64), spotSerect()"><div class="cnts">講堂</div></div>
             </div>
 
             <canvas id='minimap'></canvas>
+            <div class="modep"></div>
         `);
 
         //minimapのcanvas
@@ -397,6 +387,9 @@ window.addEventListener("load", () => {
         mini_button(src);
         handleResize();
         draw();
+        change_mode(); 
+
+        rotate_flag = false;
 
         let check = false;
         element.addEventListener("touchend", (e) => {
@@ -493,7 +486,7 @@ function draw (){
     context.rotate(theta); context.translate(-mwidth*0.5,-mheight*0.5);
 }
 
-//mininapの赤点描画
+//mininapの四角描画
 
 function mini_button(at){
     if(minibutton != undefined) minibutton.remove();
@@ -595,10 +588,51 @@ function spotSerect() {
 
 //モード切り替え
 
-function change_mode(){
+async function change_mode() {
     mode *= -1;
+
+    const rotate_img = document.getElementById("mode");
+    const element = document.querySelector('.modep');
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    //テキスト
+    if(mode === -1) element.innerHTML = "通常モード";
+    else element.innerHTML = "音展モード"
     sphere.material.map = images[cur][(mode+1)*(posi[cur][3]-1)/2];
     sphere.material.needsUpdate = true;
+
+    //画像を回す
+    (async ()=>{
+        if(!rotate_flag){
+            rotate_flag = true;
+            rotate_img.style.transition = "all .5s";
+            rotate_img.style.transform = `rotate(-180deg)`;
+
+            await wait(500);
+
+            rotate_img.style.transition = "all .0s"
+            rotate_img.style.transform = `rotate(0deg)`;
+            rotate_flag = false;
+        } else  return;
+    })();
+
+    //黒四角の表示
+    if(modep_cnt[0] == 0) element.style.display = "";
+    modep_cnt[0]++; modep_cnt[1]++;
+
+        await wait(100); //クリックから表示まで
+
+    element.classList.add('show'); 
+
+        await wait(1500); //表示中
+
+    if(modep_cnt[1] == 1) element.classList.remove('show');
+    modep_cnt[1]--;
+
+        await wait(1000); //消えかけ
+
+    if(modep_cnt[0] == 1) element.style.display = "none";
+    modep_cnt[0]--;
 }
 
 // minimap
@@ -609,12 +643,24 @@ function handleResize() {
     width = window.innerWidth;
     height = window.innerHeight;
     //canvas更新
-    if(width >= height) hrate = 0.31;
-    else hrate = 0.21;
+
+    if(width >= height){
+        hrate = 0.31;
+        high = 30;
+    } else {
+        hrate = 0.21;
+        high = 20;
+    }
+
     canvas.width = `${height * hrate}`; canvas.height = `${canvas.width * mapas}`;
     mwidth = canvas.width; mheight = canvas.height;
 
     minibutton.style.width = `${height * hrate}px`; minibutton.style.height = `${height * hrate * mapas}px`;
+
+    document.getElementById("spotviewer").style.height = `${high}%`;
+    document.getElementById("spotviewer").style.top = `${(spot-1)*high*0.5}%`;
+    document.getElementById("menubar").style.top = `${(spot+1)*high*0.5}%`;
+    document.getElementById("menubar").style.top = `${-(hidden+1)*high*0.5}%`;
 
     //レンダラーサイズ変更
     renderer.setPixelRatio(window.devicePixelRatio);
@@ -663,6 +709,5 @@ function del() {
     document.getElementById("menub").remove();
     document.getElementById("menubar").remove();
     document.getElementById("spotviewer").remove();
-    // document.querySelector("meta[name='viewport']").setAttribute("content", 'width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=2.5,user-scalable=yes');
     history.back();
 }
