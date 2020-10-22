@@ -1,7 +1,7 @@
 let stage, canvas, context, sphere, width, height, scene, camera, renderer, element, controls,
     images = [], imglen, arrows = [],　fixedposi = [], cur, mwidth, mheight, floor, hrate,
     callbackdraw, callbackrender, mypro, prospa, stsvg, minibutton, mapz = 0.8, mapas = 0.65,
-    target_meta, hidden = -1, spot = -1, mode = 1, high, modep_cnt = [0,0], rotate_flag = true;
+    target_meta, hidden = -1, spot = -1, mode = 1*(-1), high, modep_cnt = [0,0], rotate_flag = true;
 
 //座標
 
