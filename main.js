@@ -1,7 +1,7 @@
 let stage, canvas, context, sphere, width, height, scene, camera, renderer, element, controls,
     images = [], imglen, arrows = [],　fixedposi = [], cur, mwidth, mheight, floor, hrate,
     callbackdraw, callbackrender, mypro, prospa, stsvg, minibutton, mapz = 0.8, mapas = 0.65,
-    target_meta, hidden = -1, spot = -1, mode = 1*(-1), high, modep_cnt = [0,0], rotate_flag = true;
+    target_meta, view_cnt = 0, spot = -1, mode = 1*(-1), high, modep_cnt = [0,0], rotate_flag = true;
 
 //座標
 
@@ -227,8 +227,9 @@ window.addEventListener("load", () => {
         return;
     }
 
-    document.body.insertAdjacentHTML("afterbegin","<div id='stage'></div>");
+    document.getElementById("container").insertAdjacentHTML("afterbegin","<div id='stage'></div>");
     stage = document.getElementById("stage");
+
     const bgi_num = Math.floor(Math.random()*num);
     stage.style.backgroundImage = `url(images/image${bgi_num}-${Math.floor(Math.random()*posi[bgi_num][3])}.JPG)`;
 
@@ -242,7 +243,7 @@ window.addEventListener("load", () => {
 
     //画像を読みこむときの処理
 
-        stage.insertAdjacentHTML("afterbegin", `
+        document.getElementById("container").insertAdjacentHTML("afterbegin", `
             <progress id="mypro" value="0" max="100">0%</progress>
             <span id="now_loading">
                 Now&nbsp;Loading...<span id="prospa" style="margin-left: 7%;">0%</span>
@@ -351,8 +352,8 @@ window.addEventListener("load", () => {
         stage.appendChild(element);
         render();
 
-        document.body.insertAdjacentHTML("afterbegin",`
-            <div id='menubar' style='top: 0; left: 0;'>
+        document.getElementById("container").insertAdjacentHTML("afterbegin",`
+            <div id='menubar'>
                 <div id='delb' onclick='del()'>
                     <div id='delbC'/></div>
                 </div>
@@ -363,7 +364,7 @@ window.addEventListener("load", () => {
                     <div class='menubS'></div>
                 </div>
 
-                <img src="images/hide.png" id='changeb' onclick='hide_show()'></img>
+                <img src="images/hide.png" id='changeb' onclick='better_view()'></img>
 
                 <img src="images/change.png" id="mode" onclick="change_mode()"></img>
             </div>
@@ -493,7 +494,7 @@ function mini_button(at){
     let w_e = Math.floor(posi[cur][1]/100);
     let x = 150-1.5*(posi[cur][1]-w_e*100), y = posi[cur][0];
 
-    document.body.insertAdjacentHTML("afterbegin",`<svg viewBox="0 0 ${100*mapz} ${100*mapz*mapas}" width="100%" height="100%" id="minibutton"></svg>`);
+    document.getElementById("container").insertAdjacentHTML("afterbegin",`<svg viewBox="0 0 ${100*mapz} ${100*mapz*mapas}" width="100%" height="100%" id="minibutton"></svg>`);
     minibutton = document.getElementById("minibutton");
     minibutton.style.width = `${height * hrate}px`; minibutton.style.height = `${height * hrate * mapas}px`;
 
@@ -548,26 +549,51 @@ function generateArrows(src) {
 }
 
 //UI非表示
+function better_view(){
 
-function hide_show(){
-    if(width >= height) high = 30;
-    else high = 20;
-    if(hidden == -1){
-        minimap.style.display = "none";
-        minibutton.style.display = "none";
-        arrows.forEach((val) => {scene.remove(val);});
-        document.getElementById("menubar").style.top = "calc(-13vmin - 2px)";
-        document.getElementById("spotviewer").style.top = `-${high}%`;
-        document.getElementById("menub").style.transform ="rotate(0deg)"
-        document.body.insertAdjacentHTML("afterbegin","<div id='showb' onclick='hide_show()'><div class='showbv'></div></div>");
-    } else {
-        minimap.style.display = "block";
-        minibutton.style.display = "block";
-        arrows.forEach((val) => {scene.add(val);});
-        document.getElementById("menubar").style.top = "0";
-        document.getElementById("showb").remove();
+    function hide_show(){
+        if(width >= height) high = 30;
+        else high = 20;
+        if(view_cnt == 1){
+            minimap.style.display = "none";
+            minibutton.style.display = "none";
+            arrows.forEach((val) => {scene.remove(val);});
+            document.getElementById("menubar").style.top = "calc(-13vmin - 6px)";
+            document.getElementById("spotviewer").style.top = `-${high}%`;
+            document.getElementById("container").insertAdjacentHTML("afterbegin","<div id='showb' onclick='better_view()'><div class='showbv'></div></div>");
+            view_cnt *= -1;
+        } else {
+            minimap.style.display = "block";
+            minibutton.style.display = "block";
+            arrows.forEach((val) => {scene.add(val);});
+            document.getElementById("menubar").style.top = "4px";
+            document.getElementById("showb").remove();
+
+            if (document.webkitCancelFullScreen) {
+                document.webkitCancelFullScreen();
+            } else if (document.mozCancelFullScreen) {
+                document.mozCancelFullScreen();
+            } else if (document.msExitFullscreen) {
+                document.msExitFullscreen();
+            }
+
+            view_cnt++;
+        }
     }
-    hidden *= -1;
+
+    if(view_cnt != 0) hide_show();
+    else {
+        view_cnt++;
+        if(document.webkitFullscreenEnabled) {
+            document.getElementById("container").webkitRequestFullscreen()
+        } else if(document.mozFullScreenEnabled) {
+            document.getElementById("container").mozRequestFullScreen();
+        } else if(document.msFullscreenEnabled) {
+            document.getElementById("container").msRequestFullscreen();
+        } else {
+            hide_show();
+        }
+    }
 }
 
 // スポットセレクト
@@ -576,11 +602,11 @@ function spotSerect() {
     else high = 20;
     if(spot == -1){
         document.getElementById("spotviewer").style.top = "0";
-        document.getElementById("menubar").style.top = `${high}%`;
+        document.getElementById("menubar").style.top = `calc(${high}% + 4px)`;
         document.getElementById("menub").style.transform ="rotate(-135deg)"
     } else {
         document.getElementById("spotviewer").style.top = `-${high}%`;
-        document.getElementById("menubar").style.top = "0";
+        document.getElementById("menubar").style.top = "4px";
         document.getElementById("menub").style.transform ="rotate(0deg)"
     }
     spot *= -1;
@@ -592,12 +618,12 @@ async function change_mode() {
     mode *= -1;
 
     const rotate_img = document.getElementById("mode");
-    const element = document.querySelector('.modep');
+    const el = document.querySelector('.modep');
     const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
     //テキスト
-    if(mode === -1) element.innerHTML = "通常モード";
-    else element.innerHTML = "音展モード"
+    if(mode === -1) el.innerHTML = "通常モード";
+    else el.innerHTML = "音展モード"
     sphere.material.map = images[cur][(mode+1)*(posi[cur][3]-1)/2];
     sphere.material.needsUpdate = true;
 
@@ -617,21 +643,21 @@ async function change_mode() {
     })();
 
     //黒四角の表示
-    if(modep_cnt[0] == 0) element.style.display = "";
+    if(modep_cnt[0] == 0) el.style.display = "";
     modep_cnt[0]++; modep_cnt[1]++;
 
         await wait(100); //クリックから表示まで
 
-    element.classList.add('show'); 
+    el.classList.add('show');
 
         await wait(1500); //表示中
 
-    if(modep_cnt[1] == 1) element.classList.remove('show');
+    if(modep_cnt[1] == 1) el.classList.remove('show');
     modep_cnt[1]--;
 
         await wait(1000); //消えかけ
 
-    if(modep_cnt[0] == 1) element.style.display = "none";
+    if(modep_cnt[0] == 1) el.style.display = "none";
     modep_cnt[0]--;
 }
 
@@ -658,9 +684,13 @@ function handleResize() {
     minibutton.style.width = `${height * hrate}px`; minibutton.style.height = `${height * hrate * mapas}px`;
 
     document.getElementById("spotviewer").style.height = `${high}%`;
-    document.getElementById("spotviewer").style.top = `${(spot-1)*high*0.5}%`;
-    document.getElementById("menubar").style.top = `${(spot+1)*high*0.5}%`;
-    document.getElementById("menubar").style.top = `${-(hidden+1)*high*0.5}%`;
+    if(view_cnt == -1){
+        document.getElementById("menubar").style.top = `-${high}%`;
+        document.getElementById("spotviewer").style.top = `-${high}%`; 
+    } else {
+        document.getElementById("menubar").style.top = `${(spot+1)*high*0.5}%`;
+        document.getElementById("spotviewer").style.top = `${(spot-1)*0.5 * high}%`;
+    }
 
     //レンダラーサイズ変更
     renderer.setPixelRatio(window.devicePixelRatio);

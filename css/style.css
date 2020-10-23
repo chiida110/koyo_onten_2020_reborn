@@ -40,14 +40,15 @@ body, html {
 
 #menubar {
     z-index: 6;
-    width: 60vmin;
+    width: 52.5vmin;
     height: 13vmin;
     position: absolute;
     background-color: white;
-    position: fixed;
     transition-duration: .5s;
-    border-right: 2px solid black;
-    border-bottom: 2px solid black;
+    top: 4px;
+    left: 4px;
+    border-radius: 6px;
+     box-shadow: 0px 0px 3px 3px rgb(100,100,100);
 }
 
 #showb {
@@ -148,29 +149,21 @@ body, html {
 
 #changeb {
     z-index: 6;
-
     top: 1vmin;
-    left: 28vmin;
-
-    width: 10vmin;
-    margin: 1vmin 0 2vmin;
-    display: inline-block;
-
-
-    position: relative;
-
-    line-height: 7vmin;
-    font-size: 2.5vmin;
+    margin: 1.5vmin 0 2vmin;
+    left: 27vmin;
+    height: 8vmin;
+    position: absolute;
 }
 
 #mode {
     z-index: 6;
     top: 1vmin;
-    left: 33vmin;
-    width: 10vmin;
-    margin: 1vmin 0 2vmin;
+    left: 40vmin;
+    height: 8vmin;
+    margin: 1.5vmin 0 2vmin;
     display: inline-block;
-    position: relative;
+    position: absolute;
     line-height: 7vmin;
     font-size: 2.5vmin;
 }
@@ -243,6 +236,27 @@ body, html {
         line-height: 15vh;
     }
 }
+#container {
+    width: 100%;
+    height: 100%;
+}
+#container:-webkit-full-screen {
+    width: 100%;
+    height: 100%;
+}
+#container:-moz-full-screen {
+    width: 100%;
+    height: 100%;
+}
+#container:-ms-fullscreen {
+    width: 100%;
+    height: 100%;
+}
+#container:fullscreen {
+    width: 100%;
+    height: 100%;
+}
+
 .showa{
     display: block;
 }
@@ -302,6 +316,7 @@ body, html {
     text-shadow: 3px 3px 3px rgb(50,50,50);
     font-size:5vw;
     color:rgb(255,184,31);
+    z-index: 5;
 }
 
 #mypro{
