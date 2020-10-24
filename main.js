@@ -1,7 +1,7 @@
 let stage, canvas, context, sphere, width, height, scene, camera, renderer, element, controls,
     images = [], imglen, arrows = [],　fixedposi = [], cur, mwidth, mheight, floor, hrate,
     callbackdraw, callbackrender, mypro, prospa, stsvg, minibutton, mapz = 0.8, mapas = 0.65,
-    target_meta, view_cnt = 0, spot = -1, mode = 1*(-1), high, modep_cnt = [0,0], rotate_flag = true;
+    target_meta, view_cnt = 0, spot = -1, mode = 1*(-1), high, modep_cnt = [0,0], rotate_flag = true, pre_elem;
 
 //座標
 
@@ -393,6 +393,13 @@ window.addEventListener("load", () => {
         rotate_flag = false;
 
         let check = false;
+        element.addEventListener("touchstart", (e) => {
+            check = true;
+            const x = e.changedTouches[0].pageX - stage.offsetLeft;
+            const y = e.changedTouches[0].pageY - stage.offsetTop;
+            pre_click(x,y);
+        }, false);
+
         element.addEventListener("touchend", (e) => {
             check = true;
             const x = e.changedTouches[0].pageX - stage.offsetLeft;
@@ -400,20 +407,41 @@ window.addEventListener("load", () => {
             click(x,y);
         }, false);
 
-        element.addEventListener("click", (e) => {
+        element.addEventListener("mousedown", (e) => {
             if (!check){
-              const x = e.clientX - stage.offsetLeft;
-              const y = e.clientY - stage.offsetTop;
-              click(x,y);
+                const x = e.clientX - stage.offsetLeft;
+                const y = e.clientY - stage.offsetTop;
+                pre_click(x,y);
             }
             else check = false;
         }, false);
+
+        element.addEventListener("mouseup", (e) => {
+            if (!check){
+                const x = e.clientX - stage.offsetLeft;
+                const y = e.clientY - stage.offsetTop;
+                click(x,y);
+            }
+            else check = false;
+        }, false);
+
 
         window.addEventListener("resize", handleResize, false);
     }
 });
 
 //クリック
+
+function pre_click(x,y){
+    const mouse = new THREE.Vector2();
+    mouse.x = (x / width) * 2 - 1;
+    mouse.y = -(y / height) * 2 + 1;
+
+    const ray = new THREE.Raycaster;
+    ray.setFromCamera(mouse, camera);
+    const bump = ray.intersectObjects(scene.children);
+    pre_elem = bump[0].object.name;
+}
 
 function click(x,y) {
     const mouse = new THREE.Vector2();
@@ -423,7 +451,7 @@ function click(x,y) {
     const ray = new THREE.Raycaster;
     ray.setFromCamera(mouse, camera);
     const bump = ray.intersectObjects(scene.children);
-    if (bump[0].object.name != undefined) {
+    if (bump[0].object.name != undefined && bump[0].object.name == pre_elem) {
         let clickobj = bump[0].object.name;
 
         //踊り場処理
@@ -569,12 +597,16 @@ function better_view(){
             document.getElementById("menubar").style.top = "4px";
             document.getElementById("showb").remove();
 
-            if (document.webkitCancelFullScreen) {
-                document.webkitCancelFullScreen();
-            } else if (document.mozCancelFullScreen) {
-                document.mozCancelFullScreen();
-            } else if (document.msExitFullscreen) {
-                document.msExitFullscreen();
+            if(document.fullscreenElement){
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.mozCancelFullScreen) {
+                    document.mozCancelFullScreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
             }
 
             view_cnt++;
@@ -584,7 +616,9 @@ function better_view(){
     if(view_cnt != 0) hide_show();
     else {
         view_cnt++;
-        if(document.webkitFullscreenEnabled) {
+        if(document.fullscreenEnabled) {
+            document.getElementById("container").requestFullscreen()
+        } else if(document.webkitFullscreenEnabled) {
             document.getElementById("container").webkitRequestFullscreen()
         } else if(document.mozFullScreenEnabled) {
             document.getElementById("container").mozRequestFullScreen();
@@ -689,7 +723,7 @@ function handleResize() {
         document.getElementById("spotviewer").style.top = `-${high}%`; 
     } else {
         document.getElementById("menubar").style.top = `${(spot+1)*high*0.5}%`;
-        document.getElementById("spotviewer").style.top = `${(spot-1)*0.5 * high}%`;
+        document.getElementById("spotviewer").style.top = `${(spot-1)*high*0.5}%`;
     }
 
     //レンダラーサイズ変更
