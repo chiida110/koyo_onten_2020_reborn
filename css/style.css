@@ -47,7 +47,7 @@ body, html {
     top: 4px;
     left: 4px;
     border-radius: 6px;
-     box-shadow: 0px 0px 3px 3px rgb(100,100,100);
+    box-shadow: 0px 0px 3px 3px rgb(100,100,100);
 }
 
 #showb {
@@ -56,17 +56,19 @@ body, html {
     top: 0;
     left: 0;
     width: 100%;
-    background-color: rgba(255, 255, 255, .2);
+    background-color: rgba(255, 255, 255, .6);
     z-index: 6;
+    transition: all 4s cubic-bezier(0.55, 0.06, 0.68, 0.19);
 }
 
-.showbv {
+#showbv {
     position: absolute;
     transform: rotate(45deg);
     top: -12px;
     left: calc(50% - 13px);
     width: 26px;
     height: 26px;
+    transition: all 4s cubic-bezier(0.55, 0.06, 0.68, 0.19);
 }
 
 #delb {
@@ -200,9 +202,9 @@ body, html {
         top: 80%;
         font-size: 3vw;
     }
-    .showbv {
-        border-bottom: 1.3vw solid rgb(255, 255, 255, .4);
-        border-right: 1.3vw solid rgb(255, 255, 255, .4);
+    #showbv {
+        border-bottom: 1.3vw solid rgb(255, 255, 255, 0.9);
+        border-right: 1.3vw solid rgb(255, 255, 255, 0.9);
     }
     .modep {
         height: 8%;
@@ -225,9 +227,9 @@ body, html {
         top: 67%;
         font-size: 3vw;
     }
-    .showbv {
-        border-bottom: .8vmin solid rgb(255, 255, 255, .6);
-        border-right: .8vmin solid rgb(255, 255, 255, .6);
+    #showbv {
+        border-bottom: .8vmin solid rgb(255, 255, 255, 0.9);
+        border-right: .8vmin solid rgb(255, 255, 255, 0.9);
     }
     .modep {
         height: 15%;

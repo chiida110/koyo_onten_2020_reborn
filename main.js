@@ -1,7 +1,8 @@
 let stage, canvas, context, sphere, width, height, scene, camera, renderer, element, controls,
     images = [], imglen, arrows = [],　fixedposi = [], cur, mwidth, mheight, floor, hrate,
     callbackdraw, callbackrender, mypro, prospa, stsvg, minibutton, mapz = 0.8, mapas = 0.65,
-    target_meta, view_cnt = 0, spot = -1, mode = 1*(-1), high, modep_cnt = [0,0], rotate_flag = true, pre_elem;
+    target_meta, view_cnt = 0, spot = -1, mode = 1*(-1), high, modep_cnt = [0,0], rotate_flag = true,
+    pre_elem, user_ios;
 
 //座標
 
@@ -219,13 +220,15 @@ for(let i=0; i<posi.length; ++i){
 const query = location.search;
 const val = location.search.split("=");
 
-window.addEventListener("load", () => {
+window.onload = () => {
     const src = decodeURIComponent(val[1]);
 
     if(!(0 <= src && src < num)){
         document.body.insertAdjacentHTML("afterbegin", "<p>Error: number out of range</p>");
         return;
     }
+
+    console.log(document.referrer);
 
     document.getElementById("container").insertAdjacentHTML("afterbegin","<div id='stage'></div>");
     stage = document.getElementById("stage");
@@ -389,8 +392,9 @@ window.addEventListener("load", () => {
         handleResize();
         draw();
         change_mode(); 
-
         rotate_flag = false;
+
+        user_ios =  /[ \(]iP/.test(navigator.userAgent);
 
         let check = false;
         element.addEventListener("touchstart", (e) => {
@@ -425,10 +429,9 @@ window.addEventListener("load", () => {
             else check = false;
         }, false);
 
-
         window.addEventListener("resize", handleResize, false);
     }
-});
+};
 
 //クリック
 
@@ -567,7 +570,7 @@ function generateArrows(src) {
             zmove = posi[map[src][i]][1] - posi[src][1];
 
         //半径
-        let r = 0.75
+        let r = 0.75;
         fixedposi.push([xmove * Math.sqrt(r*r / (xmove * xmove + zmove * zmove)), zmove * Math.sqrt(r*r / (xmove * xmove + zmove * zmove))]);
 
         arrow.rotation.y = posi_to_theta(xmove,zmove);
@@ -579,6 +582,7 @@ function generateArrows(src) {
 //UI非表示
 function better_view(){
 
+    let check = false , b, bv;
     function hide_show(){
         if(width >= height) high = 30;
         else high = 20;
@@ -588,7 +592,16 @@ function better_view(){
             arrows.forEach((val) => {scene.remove(val);});
             document.getElementById("menubar").style.top = "calc(-13vmin - 6px)";
             document.getElementById("spotviewer").style.top = `-${high}%`;
-            document.getElementById("container").insertAdjacentHTML("afterbegin","<div id='showb' onclick='better_view()'><div class='showbv'></div></div>");
+            document.getElementById("container").insertAdjacentHTML("afterbegin","<div id='showb' onclick='better_view()'><div id='showbv'></div></div>");
+            b = document.getElementById("showb");
+            bv = document.getElementById("showbv");
+            setTimeout(hide_bar,20);
+
+            element.addEventListener("touchstart", show_bar, {passive: true});
+            element.addEventListener("touchend", hide_bar, {passive: true});
+            element.addEventListener("mousedown", show_bar, {passive: true});
+            element.addEventListener("mouseup", hide_bar, {passive: true});
+
             view_cnt *= -1;
         } else {
             minimap.style.display = "block";
@@ -598,35 +611,59 @@ function better_view(){
             document.getElementById("showb").remove();
 
             if(document.fullscreenElement){
-                if (document.exitFullscreen) {
-                    document.exitFullscreen();
-                } else if (document.webkitExitFullscreen) {
-                    document.webkitExitFullscreen();
-                } else if (document.mozCancelFullScreen) {
-                    document.mozCancelFullScreen();
-                } else if (document.msExitFullscreen) {
-                    document.msExitFullscreen();
-                }
+                if      (document.exitFullscreen)       document.exitFullscreen();
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                else if (document.mozCancelFullScreen)  document.mozCancelFullScreen();
+                else if (document.msExitFullscreen)     document.msExitFullscreen();
             }
 
+            element.removeEventListener("touchstart", show_bar, {passive: true});
+            element.removeEventListener("touchend", hide_bar, {passive: true});
+            element.removeEventListener("mousedown", show_bar, {passive: true});
+            element.removeEventListener("mouseup", hide_bar, {passive: true});
+
             view_cnt++;
+        }
+    }
+
+    function show_bar(){
+        b.style.transition = "all 0.1s cubic-bezier(0.55, 0.06, 0.68, 0.19)";
+        bv.style.transition = "all 0.1s cubic-bezier(0.55, 0.06, 0.68, 0.19)";
+
+        b.style.backgroundColor = "rgba(255, 255, 255, .6)";
+        if(width >= height){
+            bv.style.borderBottom = ".8vmin solid rgb(255, 255, 255, 0.9)";
+            bv.style.borderRight = ".8vmin solid rgb(255, 255, 255, 0.9)";
+        } else {
+            bv.style.borderBottom = "1.3vw solid rgb(255, 255, 255, 0.9)";
+            bv.style.borderRight = "1.3vw solid rgb(255, 255, 255, 0.9)";
+        }
+    }
+
+    function hide_bar(){
+        b.style.transition = "all 3s cubic-bezier(0.55, 0.06, 0.68, 0.19)";
+        bv.style.transition = "all 3s cubic-bezier(0.55, 0.06, 0.68, 0.19)";
+
+        b.style.backgroundColor = "rgba(255, 255, 255, .0)";
+        if(width >= height){
+            bv.style.borderBottom = ".8vmin solid rgb(255, 255, 255, .0)";
+            bv.style.borderRight = ".8vmin solid rgb(255, 255, 255, .0)";
+        } else {
+            bv.style.borderBottom = "1.3vw solid rgb(255, 255, 255, .0)";
+            bv.style.borderRight = "1.3vw solid rgb(255, 255, 255, .0)";
         }
     }
 
     if(view_cnt != 0) hide_show();
     else {
         view_cnt++;
-        if(document.fullscreenEnabled) {
-            document.getElementById("container").requestFullscreen()
-        } else if(document.webkitFullscreenEnabled) {
-            document.getElementById("container").webkitRequestFullscreen()
-        } else if(document.mozFullScreenEnabled) {
-            document.getElementById("container").mozRequestFullScreen();
-        } else if(document.msFullscreenEnabled) {
-            document.getElementById("container").msRequestFullscreen();
-        } else {
-            hide_show();
-        }
+        if(!user_ios){
+            if     (document.fullscreenEnabled)         document.getElementById("container").requestFullscreen();
+            else if(document.webkitFullscreenEnabled)   document.getElementById("container").webkitRequestFullscreen();
+            else if(document.mozFullScreenEnabled)      document.getElementById("container").mozRequestFullScreen();
+            else if(document.msFullscreenEnabled)       document.getElementById("container").msRequestFullscreen();
+            else                                        hide_show();   
+        } else hide_show();
     }
 }
 
