@@ -2,11 +2,9 @@ body, html {
     margin: unset;
     height: 100%;
 }
-
 #spotviewer {
     width: 100%;
     height: 25%;
-
     background-color: rgb(255, 160, 00);
     z-index: 7;
     transition-duration: .5s;
@@ -16,11 +14,9 @@ body, html {
     -ms-overflow-style: none;    /* IE, Edge 対応 */
     scrollbar-width: none;
 }
-
 #spotviewer::-webkit-scrollbar {  /* Chrome, Safari 対応 */
     display:none;
 }
-
 .content {
     display: inline-block;
     padding: 1%;
@@ -28,7 +24,6 @@ body, html {
     background-size: cover;
     background-position: center;
 }
-
 .cnts {
     background-color: rgba(255, 160, 00, .6);
     padding: 1px;
@@ -39,7 +34,7 @@ body, html {
 
 #menubar {
     z-index: 6;
-    width: 52.5vmin;
+    width: 50vmin;
     height: 13vmin;
     position: absolute;
     background-color: white;
@@ -47,9 +42,8 @@ body, html {
     top: 4px;
     left: 4px;
     border-radius: 6px;
-    box-shadow: 0px 0px 3px 3px rgb(100,100,100);
+     box-shadow: 0px 0px 3px 3px rgb(100,100,100);
 }
-
 #showb {
     position: absolute;
     height: 5%;
@@ -60,7 +54,6 @@ body, html {
     z-index: 6;
     transition: all 4s cubic-bezier(0.55, 0.06, 0.68, 0.19);
 }
-
 #showbv {
     position: absolute;
     transform: rotate(45deg);
@@ -70,7 +63,6 @@ body, html {
     height: 26px;
     transition: all 4s cubic-bezier(0.55, 0.06, 0.68, 0.19);
 }
-
 #delb {
     z-index: 6;
     position: absolute;
@@ -79,7 +71,6 @@ body, html {
     width: 8vmin;
     margin: 2vmin 0 16px 2vmin;
 }
-
 #delbC {
     height: 1vmin;
     width: 9vmin;
@@ -87,7 +78,6 @@ body, html {
     margin: 3vmin 0 0 0;
     background-color: rgb(255, 130, 00);
 }
-
 #delbC::after {
     content: "";
     position: absolute;
@@ -98,18 +88,16 @@ body, html {
     transform: rotate(-90deg);
     margin: 0;
 }
-
 #menub {
     z-index: 10;
     position: absolute;
     top: 1vmin;
-    left: 15vmin;
+    left: 14.5vmin;
     height: 7vmin;
     width: 7vmin;
     margin: 2vmin 0 2vmin;
     transition-duration: .5s;
 }
-
 .menubS {
     position: relative;
     width: 1.4vmin;
@@ -117,7 +105,6 @@ body, html {
     background-color: rgb(255, 130, 00);
     margin-left: 2.8vmin;
 }
-
 .menubS:before {
     content: "";
     position: absolute;
@@ -126,7 +113,6 @@ body, html {
     height: 1.4vmin;
     background-color: rgb(255, 130, 00);
 }
-
 .menubS:after {
     content: "";
     position: absolute;
@@ -135,32 +121,27 @@ body, html {
     height: 1.4vmin;
     background-color: rgb(255, 130, 00);
 }
-
 #menub div:nth-child(1) {
     top: 0;
 }
-
 #menub div:nth-child(2) {
     top: 1.4vmin;
 }
-
 #menub div:nth-child(3) {
     top: 2.8vmin;
 }
-
 #changeb {
     z-index: 6;
     top: 1vmin;
     margin: 1.5vmin 0 2vmin;
-    left: 27vmin;
+    left: 26vmin;
     height: 8vmin;
     position: absolute;
 }
-
 #mode {
     z-index: 6;
     top: 1vmin;
-    left: 40vmin;
+    left: 38vmin;
     height: 8vmin;
     margin: 1.5vmin 0 2vmin;
     display: inline-block;
@@ -168,7 +149,6 @@ body, html {
     line-height: 7vmin;
     font-size: 2.5vmin;
 }
-
 .modep {
     z-index: 6;
     position: relative;
@@ -181,12 +161,9 @@ body, html {
     font-size: 2vmax;
     text-align: center;
 }
-
 .modep.show {
     opacity: .6;
-    /*transition: all .8s;*/ /*????*/
 }
-
 @media (orientation: portrait){
     /*縦長*/
     #spotviewer {
@@ -195,11 +172,11 @@ body, html {
     }
     .content {
         width: 75%;
-        margin: 2% .5% 0;
-        height: 86%;
+        margin: 1.5% .5% 0;
+        height: 80%;
     }
     .cnts {
-        top: 80%;
+        top: 75%;
         font-size: 3vw;
     }
     #showbv {
@@ -231,6 +208,7 @@ body, html {
         border-bottom: .8vmin solid rgb(255, 255, 255, 0.9);
         border-right: .8vmin solid rgb(255, 255, 255, 0.9);
     }
+
     .modep {
         height: 15%;
         top: 42.5%;
@@ -257,7 +235,6 @@ body, html {
     width: 100%;
     height: 100%;
 }
-
 .showa{
     display: block;
 }
@@ -288,7 +265,6 @@ body, html {
     height: 100%;
     z-index: 4;
     position: absolute;
-
 }
 #stage > canvas {
     width: 100%;
